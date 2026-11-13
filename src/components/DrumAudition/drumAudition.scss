@@ -1,0 +1,46 @@
+.drumAudition {
+  min-height: 100vh;
+  padding: 40px 48px 64px;
+  color: var(--semantic-text-primary);
+  background: var(--semantic-surface-page);
+}
+
+.drumAudition__header,
+.drumAudition__toolbar,
+.drumAudition__patterns,
+.drumAudition__pad {
+  border: 1px solid var(--semantic-border-subtle);
+  border-radius: 18px;
+  background: var(--semantic-surface-panel);
+  box-shadow: var(--semantic-shadow-soft);
+}
+
+.drumAudition__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+}
+
+.drumAudition h1 { margin: 4px 0 8px; font-size: 32px; }
+.drumAudition p { margin: 0; color: var(--semantic-text-secondary); }
+.drumAudition .eyebrow { color: var(--semantic-accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.drumAudition__status { max-width: 280px; color: var(--semantic-text-secondary); font: 13px var(--font-geist-mono), monospace; }
+.drumAudition__toolbar,
+.drumAudition__patterns { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-top: 18px; padding: 18px 20px; }
+.drumAudition label { display: grid; gap: 6px; color: var(--semantic-text-secondary); font-size: 12px; }
+.drumAudition input[type="range"] { accent-color: var(--semantic-accent); }
+.drumAudition select,
+.drumAudition button { min-height: 36px; border: 1px solid var(--semantic-border-subtle); border-radius: 10px; padding: 0 12px; color: var(--semantic-text-primary); background: var(--semantic-surface-raised); font: inherit; }
+.drumAudition button { cursor: pointer; font-weight: 650; }
+.drumAudition button:hover { border-color: var(--semantic-accent); }
+.drumAudition__pads { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 14px; margin-top: 18px; }
+.drumAudition__pad { display: grid; gap: 12px; padding: 14px; }
+.drumAudition__pad > button { min-height: 54px; }
+
+@media (max-width: 900px) {
+  .drumAudition { padding: 24px 18px 40px; }
+  .drumAudition__header { display: grid; }
+  .drumAudition__pads { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+}

@@ -8,6 +8,9 @@
     "start": "next start",
     "theory:check": "node --import tsx scripts/verify-theory.ts",
     "practice:audio:check": "node --import tsx scripts/verify-practice-audio.ts",
+    "rhythm:check": "node --import tsx scripts/verify-rhythm-flow.ts",
+    "rhythm": "npm run rhythm:check",
+    "drum:transport:check": "node --import tsx scripts/verify-drum-transport.ts",
     "progression:audio:check": "node --import tsx scripts/verify-progression-audio.ts",
     "progressions:candidates": "node --import tsx scripts/progression-pipeline/normalize-candidates.ts",
     "lint": "biome check",
@@ -21,7 +24,8 @@
     "react-dom": "19.1.0",
     "react-redux": "^9.2.0",
     "sass": "^1.92.1",
-    "uuid": "^13.0.0"
+    "uuid": "^13.0.0",
+    "vexflow": "^5.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.2.0",

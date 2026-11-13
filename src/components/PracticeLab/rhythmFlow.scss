@@ -1,0 +1,81 @@
+.rhythmFlow {
+  display: grid;
+  gap: 28px;
+  padding: 20px 0 64px;
+  color: var(--color-text);
+}
+
+.rhythmFlow__header { display: flex; justify-content: space-between; gap: 32px; align-items: end; }
+.rhythmFlow__header .practiceBackLink { display: block; margin-bottom: 22px; color: var(--color-text-muted); text-decoration: none; }
+.rhythmFlow__header span { color: var(--semantic-practice-accent); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.rhythmFlow__header h1 { margin: 8px 0; color: var(--color-text-strong); font-size: 40px; letter-spacing: -.05em; }
+.rhythmFlow__header p { max-width: 620px; color: var(--color-text-soft); line-height: 1.6; }
+.rhythmFlow__actions { display: flex; gap: 10px; }
+.rhythmFlow__actions button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 11px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease; }
+.rhythmFlow__actions .rhythmFlow__primaryButton { border: 1px solid var(--semantic-practice-accent); background: var(--semantic-practice-accent); color: var(--color-on-accent, #071014); }
+.rhythmFlow__actions .rhythmFlow__primaryButton:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.rhythmFlow__actions .rhythmFlow__secondaryButton { border: 1px solid var(--color-border); background: transparent; color: var(--color-text-soft); }
+.rhythmFlow__actions .rhythmFlow__secondaryButton:hover { border-color: var(--color-text-muted); background: var(--color-surface); color: var(--color-text-strong); transform: translateY(-1px); }
+.rhythmFlow__actions button:focus-visible { outline: 2px solid var(--semantic-practice-accent); outline-offset: 3px; }
+.rhythmFlow__actions button:active { transform: translateY(0); }
+.rhythmFlow__controls { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; padding: 20px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--panel-background); }
+.rhythmFlow__controls label { display: grid; gap: 8px; color: var(--color-text-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.rhythmFlow__controls input[type="number"] { width: 76px; padding: 11px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text-strong); }
+.rhythmFlow__toggle { display: flex !important; align-items: center; padding-bottom: 12px; text-transform: none !important; }
+.rhythmFlow__stage { padding: 22px; border: 1px solid var(--color-border); border-radius: 28px; background: var(--panel-background); box-shadow: var(--shadow-panel); }
+.rhythmFlow__meta { display: flex; justify-content: space-between; gap: 20px; }
+.rhythmFlow__meta small { display: block; color: var(--color-text-faint); font-size: 11px; letter-spacing: .12em; }
+.rhythmFlow__meta h2 { margin: 8px 0 4px; color: var(--color-text-strong); font-size: 28px; }
+.rhythmFlow__meta strong { display: block; margin-top: 10px; color: var(--semantic-practice-accent); }
+.rhythmFlow__engraved { position: relative; min-height: 150px; margin: 20px 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); color: var(--color-text-strong); }
+.rhythmFlow__engraved svg { display: block; max-width: 100%; }
+.rhythmFlow__engraved svg .vf-notehead.is-active {
+  fill: var(--semantic-practice-accent);
+  stroke: var(--semantic-practice-accent);
+  filter: drop-shadow(0 0 4px var(--semantic-practice-accent)) drop-shadow(0 0 9px color-mix(in srgb, var(--semantic-practice-accent) 58%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rhythmFlowNotePulse 180ms ease-out both;
+}
+.rhythmFlow__engraved svg .vf-notehead.is-rest-event.is-active {
+  filter: drop-shadow(0 0 3px var(--semantic-practice-accent));
+  animation-name: rhythmFlowRestPulse;
+}
+.rhythmFlow__engraved svg .vf-stem.is-active { stroke: var(--semantic-practice-accent); }
+.rhythmFlow__sheet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rhythmFlow__measure { min-width: 0; padding: 14px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
+.rhythmFlow__measure.is-active { border-color: var(--semantic-practice-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--semantic-practice-accent) 35%, transparent), 0 0 18px color-mix(in srgb, var(--semantic-practice-accent) 12%, transparent); }
+.rhythmFlow__measure > header { display: flex; justify-content: space-between; gap: 8px; color: var(--color-text-faint); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.rhythmFlow__measure > header small { overflow: hidden; color: var(--color-text-soft); font-size: 10px; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }
+.rhythmFlow__measure .rhythmFlow__engraved { min-height: 142px; margin: 4px 0 0; border: 0; background: transparent; }
+.rhythmFlow__audio { display: flex; gap: 24px; flex-wrap: wrap; color: var(--color-text-soft); font-size: 13px; }
+.rhythmFlow__audio span { margin-left: auto; color: var(--color-text-faint); }
+
+@keyframes rhythmFlowNotePulse {
+  0% { opacity: .72; transform: scale(1); }
+  45% { opacity: 1; transform: scale(1.65); }
+  100% { opacity: 1; transform: scale(1.4); }
+}
+
+@keyframes rhythmFlowRestPulse {
+  0% { opacity: .7; transform: scale(1); }
+  45% { opacity: 1; transform: scale(1.28); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rhythmFlow__engraved svg .vf-notehead.is-active {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  .rhythmFlow__header { display: grid; }
+  .rhythmFlow__stage { padding: 20px; }
+  .rhythmFlow__meta { display: grid; }
+  .rhythmFlow__engraved { margin: 20px 0; }
+  .rhythmFlow__audio span { margin-left: 0; }
+  .rhythmFlow__sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+

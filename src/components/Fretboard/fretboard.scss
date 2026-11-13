@@ -82,6 +82,63 @@
   }
 }
 
+.metronomeLauncher {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 11px 16px;
+  border: 1px solid color-mix(in srgb, $cyan 35%, $border);
+  border-radius: 999px;
+  background: var(--panel-background);
+  color: var(--color-text-strong);
+  box-shadow: var(--shadow-panel);
+  font: 650 12px var(--font-geist-sans), sans-serif;
+  cursor: pointer;
+}
+.fretboard__dashboard > .metronomeLauncher { margin-bottom: -4px; }
+
+.metronomePanel {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  width: min(440px, calc(100vw - 32px));
+  border: 1px solid color-mix(in srgb, $cyan 25%, $border);
+  border-radius: 20px;
+  background: var(--panel-background);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 28%), var(--shadow-panel);
+  color: var(--color-text-soft);
+}
+.metronomePanel header { display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid $border; }
+.metronomePanel header strong { flex:1; color:var(--color-text-strong); font-size:15px; }
+.metronomePanel header button, .metronomePanel button { border:0; background:transparent; color:var(--color-text-soft); cursor:pointer; font:inherit; }
+.metronomePanel__mark { color:$cyan; font-size:20px; }
+.metronomePanel__body { padding:18px; }
+.metronomePanel__tempo { text-align:center; }
+.metronomePanel__tempo label { display:block; color:$cyan; font:700 52px var(--font-geist-mono), monospace; }
+.metronomePanel__tempo input { width:110px; border:0; background:transparent; color:$cyan; font:700 52px var(--font-geist-mono), monospace; text-align:center; }
+.metronomePanel__tempo span { display:block; margin-top:2px; font-size:11px; }
+.metronomePanel__tempoRow { display:grid; grid-template-columns:48px 1fr 48px; gap:10px; align-items:center; margin:16px 0; }
+.metronomePanel__tempoRow button { height:42px; border:1px solid $border; border-radius:12px; font-size:24px; }
+.metronomePanel input[type="range"] { width:100%; accent-color:$cyan; }
+.metronomePanel__beats { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; margin-bottom:16px; }
+.metronomePanel__beats span { padding:10px 4px; border-radius:9px; background:var(--control-background); color:var(--color-text-soft); text-align:center; font:600 12px var(--font-geist-mono),monospace; }
+.metronomePanel__beats span.is-active { background:color-mix(in srgb, $cyan 35%, var(--control-background)); color:var(--color-text-strong); box-shadow:0 0 0 1px $cyan; }
+.metronomePanel__grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.metronomePanel label { display:grid; gap:6px; color:var(--color-text-soft); font-size:11px; }
+.metronomePanel select { min-width:0; padding:10px; border:1px solid $border; border-radius:10px; background:var(--control-background); color:var(--color-text-strong); }
+.metronomePanel__options { display:grid; gap:9px; margin:16px 0; font-size:11px; }
+.metronomePanel__options label { display:flex; align-items:center; gap:8px; }
+.metronomePanel__options label:last-child { display:grid; grid-template-columns:auto 1fr; }
+.metronomePanel__timer { grid-template-columns:1fr 1fr auto; align-items:center; }
+.metronomePanel__timer span { color:$cyan; font:600 12px var(--font-geist-mono),monospace; }
+.metronomePanel__actions { display:grid; grid-template-columns:1fr auto auto; gap:8px; margin-top:18px; }
+.metronomePanel__actions button { padding:11px 14px; border:1px solid $border; border-radius:11px; }
+.metronomePanel__actions .metronomePanel__primary { background:$cyan; color:#081014; font-weight:700; }
+.metronomePanel__miniPlay { width:100%; padding:14px 18px; text-align:left; }
+.metronomePanel__miniPlay b { color:$cyan; font:700 18px var(--font-geist-mono),monospace; }
+.metronomePanel__miniPlay span { float:right; color:$cyan; }
+@media (max-width: 600px) { .metronomePanel { right:16px; bottom:16px; } .metronomePanel__grid { grid-template-columns:1fr; } }
+
 .fretboard {
   --fret-height: 38px;
   --fret-label-size: 26px;

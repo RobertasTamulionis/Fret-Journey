@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import Select from "@/components/ui/Select/Select";
 import {
   formatPracticeTag,
   getPracticeContentType,
@@ -27,7 +29,6 @@ import {
 import type { PracticeTabExample } from "@/features/practice/tablature";
 import { useAppSelector } from "@/lib/redux/store";
 import CompactPracticeTabPreview from "./CompactPracticeTabPreview";
-import Select from "@/components/ui/Select/Select";
 
 type PracticeLibraryProps = {
   onSelectExercise: (routineId: PracticeRoutineId, stepIndex: number) => void;
@@ -210,6 +211,13 @@ export default function PracticeLibrary({
           Exercises
         </h1>
       </header>
+      <Link className="practiceLibrary__rhythmFlow" href="/rhythm-flow">
+        <span>Rhythm Flow</span>
+        <strong>Continuous groove training →</strong>
+        <small>
+          Play through curated patterns that change on the bar line.
+        </small>
+      </Link>
 
       <section
         aria-label="Find a practice exercise"

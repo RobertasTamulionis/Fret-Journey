@@ -16,12 +16,15 @@ import {
 import { useAppSelector } from "@/lib/redux/store";
 import AvailableScales from "../AvailableScales/AvailableScales";
 import DisplayModeSelector from "../DisplayModeSelector/DisplayModeSelector";
+import DrumMachine from "../DrumMachine/DrumMachine";
 import FretCountSelector from "../FretCountSelector/FretCountSelector";
+import MetronomePanel from "../MetronomePanel/MetronomePanel";
 import ScaleChords from "../ScaleChords/ScaleChords";
 import ScaleShapes from "../ScaleShapes/ScaleShapes";
 import StringCountSelector from "../StringCountSelector/StringCountSelector";
 import FretboardNeck from "./FretboardNeck";
 import FretboardTheoryContext from "./FretboardTheoryContext";
+import "./fretboard.scss";
 
 export default function Fretboard() {
   const {
@@ -108,6 +111,8 @@ export default function Fretboard() {
   return (
     <>
       <div className="fretboard__dashboard">
+        <MetronomePanel />
+        <DrumMachine />
         <AvailableScales />
         <StringCountSelector />
         <FretCountSelector />

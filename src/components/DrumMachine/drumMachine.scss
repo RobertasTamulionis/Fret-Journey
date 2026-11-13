@@ -1,0 +1,56 @@
+.drumMachine { grid-column: 1 / -1; margin-top: 12px; border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-border)); border-radius: 16px; background: var(--panel-background); box-shadow: var(--shadow-panel); color: var(--color-text-soft); overflow: hidden; }
+.drumMachine__header, .drumMachine__toolbar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.drumMachine__header { justify-content: space-between; border-bottom: 1px solid var(--color-border); }
+.drumMachine__title, .drumMachine__actions { display: flex; align-items: center; gap: 9px; }
+.drumMachine__title strong { color: var(--color-text-strong); font-size: 13px; }
+.drumMachine__title span:last-child { color: var(--color-text-muted); font: 10px var(--font-geist-mono), monospace; }
+.drumMachine__modified { color: var(--color-accent) !important; font: 9px var(--font-geist-mono), monospace; }
+.drumMachine__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 12px var(--color-accent); }
+.drumMachine button, .drumMachine select { border: 1px solid var(--color-border); border-radius: 8px; background: var(--control-background); color: var(--color-text-soft); font: 600 10px var(--font-geist-sans), sans-serif; cursor: pointer; }
+.drumMachine button { min-height: 30px; padding: 0 10px; }
+.drumMachine button:hover, .drumMachine button:focus-visible { border-color: var(--color-accent); }
+.drumMachine__actions button:first-child { color: var(--color-accent); }
+.drumMachine__toolbar { flex-wrap: wrap; border-bottom: 1px solid var(--color-border); }
+.drumMachine__toolbar label { display: grid; gap: 4px; color: var(--color-text-muted); font-size: 9px; }
+.drumMachine__toolbar input[type="range"] { width: 110px; accent-color: var(--color-accent); }
+.drumMachine__toolbar select { min-height: 30px; padding: 0 8px; }
+.drumMachine__toolbar output { color: var(--color-accent); font: 600 10px var(--font-geist-mono), monospace; }
+.drumMachine__error { margin: 0; padding: 8px 14px; color: #ff9b9b; font-size: 10px; }
+.drumMachine__scroll { overflow-x: auto; padding: 12px 14px; }
+.drumMachine__grid { min-width: 790px; display: grid; grid-template-columns: 116px 24px repeat(var(--step-count), minmax(30px, 1fr)); gap: 4px; }
+.drumMachine__corner, .drumMachine__stepNumber, .drumMachine__label { display: flex; align-items: center; min-height: 25px; color: var(--color-text-muted); font: 9px var(--font-geist-mono), monospace; }
+.drumMachine__corner { grid-column: span 2; color: var(--color-text-strong); font-weight: 700; }
+.drumMachine__stepNumber { justify-content: center; border-radius: 5px; background: var(--control-background); }
+.drumMachine__stepNumber.is-beat { color: var(--color-accent); }
+.drumMachine__stepNumber.is-current { background: color-mix(in srgb, var(--color-accent) 18%, var(--color-control)); color: var(--color-text-strong); }
+.drumMachine__row { display: contents; }
+.drumMachine__label { justify-content: flex-start; padding: 0 6px 0 0; border: 0 !important; background: transparent !important; color: var(--color-text-soft) !important; font: 600 9px var(--font-geist-sans), sans-serif !important; text-align: left; white-space: nowrap; }
+.drumMachine__mute { min-height: 25px !important; padding: 0 !important; color: var(--color-text-muted) !important; font: 700 9px var(--font-geist-mono), monospace !important; }
+.drumMachine__mute.is-muted { border-color: #d16b6b !important; color: #ff9b9b !important; }
+.drumMachine__row > button { min-height: 27px; padding: 0; border-radius: 6px; background: color-mix(in srgb, var(--color-control) 86%, var(--color-border)); color: var(--color-text-strong); font-size: 8px; }
+.drumMachine__row > button.is-beat-start { margin-left: 3px; }
+.drumMachine__row > button.is-active { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 22%, var(--color-control)); color: var(--color-text-strong); }
+.drumMachine__velocity { display: block; width: var(--velocity); height: 4px; margin: 0 auto; border-radius: 99px; background: currentColor; opacity: .9; }
+
+// Playhead colors must paint in the same frame as the numbered header.
+// Global button color transitions otherwise leave the previous column glowing.
+.drumMachine__row > .drumMachine__cell {
+  transition-property: translate, scale, box-shadow, filter, opacity;
+}
+
+@for $step from 0 through 15 {
+  .drumMachine__grid[data-current-step="#{$step}"] .drumMachine__cell--#{$step} {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 17%, var(--color-control));
+  }
+
+  .drumMachine__grid[data-current-step="#{$step}"] .drumMachine__cell--#{$step}.is-active {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 88%, var(--color-control));
+  }
+}
+
+.drumMachine__rowVolume { grid-column: 1 / -1; }
+.drumMachine__advanced { margin: 0 14px 12px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 700px) { .drumMachine__header { align-items: flex-start; flex-direction: column; } .drumMachine__toolbar input[type="range"] { width: 90px; } }

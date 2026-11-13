@@ -35,6 +35,9 @@
 /public/audio/**/*.tar*
 /public/audio/**/*.zip
 
+# extracted DRSKit source library; curated runtime assets live under public/audio/drums/drs
+/DRSKit/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
