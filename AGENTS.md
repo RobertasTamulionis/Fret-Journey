@@ -73,8 +73,11 @@ The application currently supports:
 - a URL-owned Rhythm → Riff Exercise Journey that reuses four existing Practice
   exercises, derives timed completion from the Web Audio transport, and stores
   only Journey-specific completed exercise IDs in versioned local storage
-- a static catalog of 225 reviewed, genuinely distinct relative progression
-  templates with search, filtering, compatibility ranking, and source records
+- a static catalog of 225 reviewed relative progression templates (223 distinct
+  harmonic sequences) with search, filtering, compatibility ranking, and source records
+- a searchable Explorer reference library of 500 distinct progressions across
+  four collections, with expanded harmony and a verified six-string Standard E
+  reference arrangement for every progression
 - key-specific progression resolution for diatonic, borrowed, applied,
   suspended, added-tone, altered-root, and slash-bass chords
 - registered default pitches for 6-, 7-, and 8-string guitars
@@ -119,6 +122,11 @@ markers remain visual output rather than selectable practice targets.
 
 - `src/app/page.tsx` mounts the main experience.
 - `src/app/progressions/page.tsx` mounts the progression library.
+- `src/app/progression-explorer/page.tsx` mounts the separate Explorer landing
+  page. `src/features/progression-explorer/collections.ts` owns collection
+  order, learning objectives and notes, and stable catalog ID references.
+  Nested routes use collection and catalog IDs and retain the collection
+  annotation when the same progression appears twice.
 - `src/app/progressions/[slug]/page.tsx` resolves the URL-owned progression
   identity and mounts its workspace.
 - `src/app/practice/page.tsx` mounts the guided daily-practice workspace.
@@ -161,8 +169,14 @@ markers remain visual output rather than selectable practice targets.
 - `src/features/voicings` owns formula-independent dynamic chord generation,
   request adapters, ranking, signatures, physical-location grouping, and
   accessible chart descriptions.
+- `src/features/progression-arrangements` owns opt-in, on-demand whole-path
+  grip selection, policy eligibility, transition scores, and bounded
+  session caches. It consumes resolved steps and the global guitar snapshot.
 - `src/data/progressionCatalog.ts` holds static templates outside Redux, while
   `src/data/progressionSources.ts` is the machine-readable source ledger.
+- `src/data/explorer` owns original Explorer templates and the audited Lab reuse
+  assignments. Collection listings pass lightweight metadata to the browser.
+  Expanded templates stay on Explorer routes and share the relative resolver.
 - `src/data/practiceRoutines.ts` holds typed routine copy and its visible
   research-source records outside Redux.
 - `src/data/practiceTabExamples.ts` holds the 43 authored Standard E scores;
@@ -289,11 +303,12 @@ Typical spacing:
 The Fretboard and Progression workspaces remain desktop-first. By default, the
 document keeps an `1180px` minimum width and permits horizontal scrolling on
 narrower viewports; the dashboard uses a 15-column grid and switches to 12
-columns below `1350px`. `/practice` is the explicit route-scoped exception:
+columns below `1350px`. `/practice` has a route-scoped responsive exception:
 while Practice Lab is mounted, the document shell, primary navigation, library
 grid, score, and session controls adapt to narrow viewports. Keep that override
-conditional on Practice; do not remove the desktop minimum from `/` or
-`/progressions`, and do not describe the whole application as mobile-ready.
+conditional on Practice. The Explorer routes also have a route-scoped narrow
+layout. Keep the desktop minimum on `/` and
+`/progressions`.
 
 ---
 
@@ -389,6 +404,12 @@ Current ownership and terminology:
 
 - `musicTheory.ts` is the source of truth for tonal spelling, scale formulas,
   tertian chord construction, and chord-tone roles.
+- The shared theory helpers cover 14 analysis scale collections. The guitar UI
+  and saved Builder context use the existing five selectable scales.
+- The progression registry has 29 chord formulas. The 12 new extended and
+  altered formulas resolve for theory analysis. Catalog and Builder authoring
+  use the existing compact formula set. The opt-in expanded engine supports
+  practical grips for the extended formulas where feasible.
 - `fretboardHelpers.ts` is the source of truth for instrument layouts, fret
   positions, shape systems, and cyclic projection.
 - `THEORY.md` defines the accepted musical and application-specific rules.
@@ -542,6 +563,27 @@ Current ownership and terminology:
 
 ---
 
+
+Progression selection and guitar changes use one resolved voicing per authored
+step. Valid signatures are preserved against newly generated candidates; invalid
+signatures deterministically select the first ranked candidate, and removed step
+selections are discarded. Catalog diagrams, exact-position fretboard views,
+shape previews, Builder diagrams, and audio use those same resolved objects.
+No selected voicing objects or MIDI pitches are retained across regeneration.
+
+Voicing requests include the global configured fret count. The effective search
+range is open strings through `min(configured fret count, 12)`; selecting a
+24-fret instrument does not enable upper-neck generation. Both progression
+workspaces disclose the effective range separately from the instrument range.
+
+Changing string count, ordered tuning pitch classes, registered octave pitches
+or register status, or configured fret count stops progression playback, resets
+the transport to idle at beat zero, cancels scheduled sources, and invalidates
+pending sample activations. Restoring a registered tuning requires a fresh Play
+action. An unavailable plan cannot keep a running or paused transport. Ordinary
+BPM, volume, guitar-sound, loop, and grip changes retain existing behavior when
+the guitar configuration is unchanged.
+
 # Current Boundaries
 
 - Default 6-, 7-, and 8-string tunings have registered MIDI pitches. Custom and
@@ -553,6 +595,17 @@ Current ownership and terminology:
   introduces no omissions or doublings. Only custom tunings without a compact
   result may use the wide fallback through eleven frets. Fingerings and barres
   are not invented.
+- The expanded `dynamic-chord-v2` policy is an opt-in engine API with a fret-24
+  ceiling, explicit omission/doubling limits, conservative finger assignments,
+  family checks, and bounded diversity selection. Its consumers must use the
+  global guitar snapshot and handle unavailable or incomplete search results.
+  Catalog and Builder use the legacy compact policy.
+- The arrangement engine selects complete paths within expanded candidate
+  shortlists. It preserves authored harmony except under the explicit
+  power-chord reduction policy. Explorer renders all returned paths with the
+  shared diagrams, with one active path in the shared playback transport.
+  Guitar configuration is global and playback selection is URL-owned.
+  Lab and Builder use compact grips.
 - Progression detail exposes all alternatives returned by the generator and
   remembers a selected signature per chord step for the current session. The
   24-fret neck does not imply 24-fret generation; upper-neck generation beyond
@@ -577,7 +630,7 @@ Current ownership and terminology:
   resolve its pitches and physical frets for the current context. Source and
   resolved pitches, rests, string/fret bounds, bend targets, and same-string
   articulations follow `THEORY.md` and `scripts/verify-theory.ts`.
-- Narrow-screen responsiveness currently applies only to Practice Lab. The
+- Practice Lab and the Explorer routes support narrow screens. The
   Fretboard and Progression workspaces retain their deliberate desktop canvas.
 - Free-form Practice coaching remains pedagogical copy. Structured authored
   tablature crosses the theory boundary and must keep its data model,
@@ -639,11 +692,8 @@ If an existing solution can simply be improved, prefer refinement over replaceme
 Progression browsing and complete formula-independent dynamic chord diagrams
 now ship. The following remains future work:
 
-- Choose nearby voicings across the complete progression rather than greedily
-  choosing only the next chord.
-- Extend deterministic generated position coverage beyond fret 12 without
-  turning the bounded UI into an exhaustive list of overlapping permutations.
-- Highlight common tones and movement for each voice.
+- Expand Explorer’s educational content and present retained common voices
+  and movement data where useful.
 - Add Learn/Recall progression-training interactions only after the voicing
   foundation is verified.
 - Add curated common open/barre vocabulary, finger assignments, and barres only
@@ -653,8 +703,7 @@ now ship. The following remains future work:
 - Add a deliberate registered-pitch workflow before supporting custom or
   re-entrant tuning diagrams.
 - Keep dedicated articulation recordings beyond the deterministic Phase 2
-  processing, custom strumming, automatic progression-wide voice-leading,
-  progression building, AI suggestions, favorites/history, accounts, cloud
+  processing, custom strumming, AI suggestions, favorites/history, accounts, cloud
   persistence, practice scoring, and song associations deferred.
 
 Do not implement this remaining backlog until the user explicitly reopens it.
@@ -708,3 +757,9 @@ Current verified baseline as of 2026-09-26:
 
 If validation fails because of unrelated baseline, sandbox, or experimental
 files, report the issue instead of modifying unrelated code.
+
+Phase 5 verification on 2026-11-28 passed the Explorer, progression, theory,
+and audio checks and the Turbopack production build. The Builder route has a
+local Suspense boundary for its URL search parameters. Production Chrome
+checks exercised Explorer URL restoration, shared guitar changes, playback
+state, responsive layouts and themes, and Builder save and reload.

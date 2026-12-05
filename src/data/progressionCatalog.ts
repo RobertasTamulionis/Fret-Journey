@@ -2,6 +2,7 @@ import {
   assertValidProgressionCatalog,
   progressionCategories,
 } from "@/features/progressions/catalogValidation";
+import { isModalFramework } from "@/features/progressions/harmony";
 import { deriveAppliedDominantRoot } from "@/features/progressions/resolver";
 import type {
   ChordFormulaId,
@@ -13,7 +14,7 @@ import type {
   RelativeChordSpec,
   RelativeDegree,
 } from "@/features/progressions/types";
-import type { ScaleName } from "@/helpers/typesHelpers";
+import type { TheoryScaleName } from "@/helpers/typesHelpers";
 import type { ProgressionSourceId } from "./progressionSources";
 
 const editorialSource =
@@ -90,8 +91,11 @@ const minorAdd9 = (rootDegree: RelativeDegree["degree"], alteration = 0) =>
   chord("minor-add9", rootDegree, alteration);
 const major6 = (rootDegree: RelativeDegree["degree"], alteration = 0) =>
   chord("major6", rootDegree, alteration);
-const minor6 = (rootDegree: RelativeDegree["degree"], alteration = 0) =>
-  chord("minor6", rootDegree, alteration);
+const minor6 = (
+  rootDegree: RelativeDegree["degree"],
+  alteration = 0,
+  scope?: HarmonicScope,
+) => chord("minor6", rootDegree, alteration, scope);
 const dominant7Sus4 = (rootDegree: RelativeDegree["degree"], alteration = 0) =>
   chord("dominant7sus4", rootDegree, alteration);
 
@@ -125,11 +129,11 @@ const appliedDominant = (
 
 type CatalogSeed = {
   beats?: readonly number[];
-  compatibleScales?: readonly ScaleName[];
+  compatibleScales?: readonly TheoryScaleName[];
   difficulty?: ProgressionDifficulty;
   explanation: string;
   form?: ProgressionForm;
-  framework?: ScaleName;
+  framework?: TheoryScaleName;
   moodTags?: readonly string[];
   pattern: readonly RelativeChordSpec[];
   reference?: boolean;
@@ -139,148 +143,116 @@ type CatalogSeed = {
 };
 
 type CategoryProfile = {
-  compatibleScales: readonly ScaleName[];
   difficulty?: ProgressionDifficulty;
   form: ProgressionForm;
-  framework: ScaleName;
-  harmonicDevices: readonly HarmonicScope[];
+  framework: TheoryScaleName;
   moodTags: readonly string[];
   styleTags: readonly string[];
 };
 
 const categoryProfiles: Record<ProgressionCategory, CategoryProfile> = {
   "major-diatonic": {
-    compatibleScales: ["major"],
     difficulty: "beginner",
     form: "loop",
     framework: "major",
-    harmonicDevices: ["diatonic"],
     moodTags: ["bright", "resolved"],
     styleTags: ["foundations", "songwriting"],
   },
   "natural-minor": {
-    compatibleScales: ["minor"],
     difficulty: "beginner",
     form: "loop",
     framework: "minor",
-    harmonicDevices: ["diatonic"],
     moodTags: ["reflective", "dark"],
     styleTags: ["minor-key", "songwriting"],
   },
   "harmonic-minor": {
-    compatibleScales: ["harmonic-minor"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "harmonic-minor",
-    harmonicDevices: ["diatonic"],
     moodTags: ["dramatic", "tense"],
     styleTags: ["minor-key", "classical-color"],
   },
   "phrygian-dominant": {
-    compatibleScales: ["phrygian-dominant"],
     difficulty: "intermediate",
     form: "loop",
     framework: "phrygian-dominant",
-    harmonicDevices: ["diatonic"],
     moodTags: ["tense", "exotic"],
     styleTags: ["modal", "riff-harmony"],
   },
   blues: {
-    compatibleScales: ["blues"],
     difficulty: "beginner",
     form: "sequence",
     framework: "blues",
-    harmonicDevices: ["diatonic"],
     moodTags: ["earthy", "driving"],
     styleTags: ["blues", "turnaround"],
   },
   "pop-rock-loop": {
-    compatibleScales: ["major"],
     difficulty: "beginner",
     form: "loop",
     framework: "major",
-    harmonicDevices: ["diatonic"],
     moodTags: ["anthemic", "immediate"],
     styleTags: ["pop", "rock"],
   },
   cadence: {
-    compatibleScales: ["major"],
     difficulty: "beginner",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic"],
     moodTags: ["resolved", "formal"],
     styleTags: ["cadence", "voice-leading"],
   },
   "circle-progression": {
-    compatibleScales: ["major"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic"],
     moodTags: ["flowing", "inevitable"],
     styleTags: ["circle", "voice-leading"],
   },
   "jazz-turnaround": {
-    compatibleScales: ["major"],
     difficulty: "advanced",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic", "secondary-dominant"],
     moodTags: ["sophisticated", "forward-moving"],
     styleTags: ["jazz", "turnaround"],
   },
   modal: {
-    compatibleScales: ["minor"],
     difficulty: "intermediate",
     form: "loop",
     framework: "minor",
-    harmonicDevices: ["diatonic", "modal-interchange"],
     moodTags: ["hypnotic", "open"],
     styleTags: ["modal", "pedal-harmony"],
   },
   "borrowed-chord": {
-    compatibleScales: ["major"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic", "borrowed"],
     moodTags: ["bittersweet", "surprising"],
     styleTags: ["modal-interchange", "songwriting"],
   },
   "secondary-dominant": {
-    compatibleScales: ["major"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic", "secondary-dominant"],
     moodTags: ["propulsive", "bright"],
     styleTags: ["tonicization", "functional-harmony"],
   },
   "chromatic-mediant": {
-    compatibleScales: ["major"],
     difficulty: "advanced",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic", "chromatic"],
     moodTags: ["uncanny", "expansive"],
     styleTags: ["chromatic-mediant", "color-harmony"],
   },
   "gospel-rnb": {
-    compatibleScales: ["major"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "major",
-    harmonicDevices: ["diatonic", "borrowed"],
     moodTags: ["warm", "uplifting"],
     styleTags: ["gospel", "rnb"],
   },
   cinematic: {
-    compatibleScales: ["minor"],
     difficulty: "intermediate",
     form: "sequence",
     framework: "minor",
-    harmonicDevices: ["diatonic", "chromatic"],
     moodTags: ["cinematic", "dramatic"],
     styleTags: ["score", "storytelling"],
   },
@@ -1061,8 +1033,8 @@ const categorySeedGroups: Record<ProgressionCategory, readonly CatalogSeed[]> =
         slug: "relative-sixth-pop",
         title: "Relative Sixth Pop",
         explanation:
-          "Minor-six color on vi adds warmth before IV, I, and V reset the cycle.",
-        pattern: [minor6(6), major(4), add9(1), major(5)],
+          "The raised fourth of the key colors vi as a minor-sixth chord before IV, I, and V.",
+        pattern: [minor6(6, 0, "chromatic"), major(4), add9(1), major(5)],
       },
       {
         slug: "double-suspension-chorus",
@@ -1562,131 +1534,130 @@ const categorySeedGroups: Record<ProgressionCategory, readonly CatalogSeed[]> =
     modal: [
       {
         slug: "dorian-one-four",
+        framework: "dorian",
         title: "Dorian One Four",
         explanation:
           "Major IV against minor i foregrounds the raised sixth of Dorian color.",
-        pattern: [minor(1), major(4, 0, "modal-interchange")],
+        pattern: [minor(1), major(4)],
         reference: true,
       },
       {
         slug: "mixolydian-flat-seven",
+        framework: "mixolydian",
         title: "Mixolydian Flat Seven",
         explanation:
           "Flat VII and IV orbit a major tonic without leading-tone pressure.",
-        pattern: [major(1), major(7, -1, "modal-interchange"), major(4)],
-        framework: "major",
-        compatibleScales: ["major"],
+        pattern: [major(1), major(7, -1), major(4)],
         reference: true,
       },
       {
         slug: "phrygian-one-flat-two",
+        framework: "phrygian",
         title: "Phrygian One Flat Two",
         explanation:
           "Minor tonic and major flat II create the essential Phrygian semitone.",
-        pattern: [minor(1), major(2, -1, "modal-interchange")],
+        pattern: [minor(1), major(2, -1)],
         reference: true,
       },
       {
         slug: "dorian-flat-seven-four",
+        framework: "dorian",
         title: "Dorian Flat-Seven Four",
         explanation:
           "Flat VII expands a Dorian i–IV vamp into a three-chord loop.",
-        pattern: [minor(1), major(7, -1), major(4, 0, "modal-interchange")],
+        pattern: [minor(1), major(7, -1), major(4)],
       },
       {
         slug: "mixolydian-four-flat-seven",
+        framework: "mixolydian",
         title: "Mixolydian Four Flat Seven",
         explanation:
           "IV and flat VII answer tonic with two broad major sonorities.",
-        pattern: [major(1), major(4), major(7, -1, "modal-interchange")],
-        framework: "major",
-        compatibleScales: ["major"],
+        pattern: [major(1), major(4), major(7, -1)],
       },
       {
         slug: "phrygian-flat-two-flat-seven",
+        framework: "phrygian",
         title: "Phrygian Flat-Two Flat-Seven",
         explanation:
-          "Flat II and flat VII pull in opposite directions around minor tonic.",
-        pattern: [minor(1), major(2, -1, "modal-interchange"), major(7, -1)],
+          "Flat II supplies the Phrygian color. Major flat VII borrows its fifth from Aeolian.",
+        pattern: [minor(1), major(2, -1), major(7, -1, "modal-interchange")],
       },
       {
         slug: "dorian-minor-seven-vamp",
+        framework: "dorian",
         title: "Dorian Minor-Seven Vamp",
         explanation:
           "Minor-seven tonic and major IV keep the vamp open and spacious.",
-        pattern: [minor7(1), major7(4, 0, "modal-interchange")],
+        pattern: [minor7(1), major(4)],
       },
       {
         slug: "mixolydian-sus-loop",
+        framework: "mixolydian",
         title: "Mixolydian Sus Loop",
         explanation:
           "Suspended tonic and flat VII avoid a strong third-based cadence.",
-        pattern: [sus4(1), major(7, -1, "modal-interchange"), major(4)],
-        framework: "major",
-        compatibleScales: ["major"],
+        pattern: [sus4(1), major(7, -1), major(4)],
       },
       {
         slug: "phrygian-plagal-vamp",
+        framework: "phrygian",
         title: "Phrygian Plagal Vamp",
         explanation:
           "Minor iv adds an inward plagal gesture to the i–flat-II field.",
-        pattern: [minor(1), major(2, -1, "modal-interchange"), minor(4)],
+        pattern: [minor(1), major(2, -1), minor(4)],
       },
       {
         slug: "dorian-sixth-color",
+        framework: "dorian",
         title: "Dorian Sixth Color",
         explanation:
           "Minor sixth tonic color and major IV emphasize the mode's characteristic sixth.",
-        pattern: [minor6(1), major(4, 0, "modal-interchange"), minor(1)],
+        pattern: [minor6(1), major(4), minor(1)],
       },
       {
         slug: "mixolydian-dominant-tonic",
+        framework: "mixolydian",
         title: "Mixolydian Dominant Tonic",
         explanation:
           "A dominant-seventh tonic treats flat VII as stable modal color.",
-        pattern: [dominant7(1), major(7, -1, "modal-interchange"), major(4)],
-        framework: "major",
-        compatibleScales: ["major"],
+        pattern: [dominant7(1), major(7, -1), major(4)],
       },
       {
         slug: "phrygian-suspended-neighbor",
+        framework: "phrygian",
         title: "Phrygian Suspended Neighbor",
         explanation:
           "A suspended minor-center gesture leaves room for flat II to define the mode.",
-        pattern: [sus4(1), major(2, -1, "modal-interchange"), minor(1)],
+        pattern: [sus4(1), major(2, -1), minor(1)],
       },
       {
         slug: "dorian-four-flat-three",
+        framework: "dorian",
         title: "Dorian Four Flat Three",
         explanation:
           "Major IV and flat III frame a modal minor tonic without a dominant.",
-        pattern: [minor(1), major(4, 0, "modal-interchange"), major(3, -1)],
+        pattern: [minor(1), major(4), major(3, -1)],
       },
       {
         slug: "mixolydian-pedal-arc",
+        framework: "mixolydian",
         title: "Mixolydian Pedal Arc",
         explanation:
           "Repeated tonic placements frame IV and flat VII as equal modal neighbors.",
-        pattern: [
-          major(1),
-          major(4),
-          major(1),
-          major(7, -1, "modal-interchange"),
-          major(1),
-        ],
-        framework: "major",
-        compatibleScales: ["major"],
+        pattern: [major(1), major(4), major(1), major(7, -1), major(1)],
         form: "sequence",
       },
       {
         slug: "phrygian-four-chord-field",
+        framework: "phrygian",
         title: "Phrygian Four-Chord Field",
         explanation:
-          "Flat II, flat VII, and iv create a broad field around minor tonic.",
+          "Flat II and iv frame the minor tonic. The major flat VII adds an Aeolian color.",
         pattern: [
           minor(1),
-          major(2, -1, "modal-interchange"),
-          major(7, -1),
+          major(2, -1),
+          major(7, -1, "modal-interchange"),
           minor(4),
         ],
       },
@@ -2446,9 +2417,9 @@ const categorySeedGroups: Record<ProgressionCategory, readonly CatalogSeed[]> =
         slug: "minor-sixth-lament",
         title: "Minor-Sixth Lament",
         explanation:
-          "Minor-six tonic color leads through iv and flat VI into a stark major dominant.",
+          "A Dorian-colored raised sixth on i leads through iv and flat VI into a major dominant.",
         pattern: [
-          minor6(1),
+          minor6(1, 0, "modal-interchange"),
           minor(4),
           major(6, -1),
           major(5, 0, "chromatic"),
@@ -2513,15 +2484,42 @@ const buildTemplate = (
     throw new Error(`${seed.slug} has mismatched chord and duration counts`);
   }
 
+  const tonalFramework = seed.framework ?? profile.framework;
+  const steps = seed.pattern.map((chordSpec, index) => {
+    const scope =
+      category === "blues"
+        ? "blues"
+        : isModalFramework(tonalFramework)
+          ? "modal"
+          : undefined;
+    const chord: RelativeChordSpec =
+      scope && !chordSpec.harmonicScope && !chordSpec.appliedTo
+        ? { ...chordSpec, harmonicScope: scope }
+        : chordSpec;
+    return {
+      chord,
+      durationBeats: beats[index],
+      id: `${seed.slug}-step-${index + 1}`,
+    };
+  });
+
   return {
     category,
-    compatibleScales: seed.compatibleScales ?? profile.compatibleScales,
+    compatibleScales: seed.compatibleScales ?? [tonalFramework],
     ...((seed.difficulty ?? profile.difficulty)
       ? { difficulty: seed.difficulty ?? profile.difficulty }
       : {}),
     explanation: seed.explanation,
     form: seed.form ?? profile.form,
-    harmonicDevices: profile.harmonicDevices,
+    harmonicDevices: [
+      ...new Set(
+        steps.map(({ chord }) =>
+          chord.appliedTo
+            ? ("secondary-dominant" as const)
+            : (chord.harmonicScope ?? "diatonic"),
+        ),
+      ),
+    ],
     id: `progression-${seed.slug}`,
     meter: { beatUnit: 4, beatsPerBar: 4 },
     moodTags: seed.moodTags ?? profile.moodTags,
@@ -2531,14 +2529,10 @@ const buildTemplate = (
       seed.reference && openMusicTheoryReferenceCategories.has(category)
         ? [editorialSource, openMusicTheorySource]
         : [editorialSource],
-    steps: seed.pattern.map((chordSpec, index) => ({
-      chord: chordSpec,
-      durationBeats: beats[index],
-      id: `${seed.slug}-step-${index + 1}`,
-    })),
+    steps,
     styleTags: seed.styleTags ?? profile.styleTags,
     title: seed.title,
-    tonalFramework: seed.framework ?? profile.framework,
+    tonalFramework,
   };
 };
 

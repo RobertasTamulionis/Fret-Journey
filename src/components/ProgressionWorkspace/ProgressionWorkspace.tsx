@@ -35,16 +35,17 @@ import {
 import {
   buildResolvedChordVoicingRequest,
   generateChordVoicings,
+  getEffectiveVoicingMaximumFret,
+  getVoicingFrettedPositions,
+  getVoicingGuitarConfigurationKey,
   getVoicingLocation,
   getVoicingPositionLabel,
   groupVoicingsByNeckRegion,
   type PlayableVoicing,
+  reconcileProgressionVoicingSignatures,
 } from "@/features/voicings";
-import {
-  formatNoteName,
-  getTuningLabel,
-  scaleDefinitions,
-} from "@/helpers/fretboardHelpers";
+import { formatNoteName, getTuningLabel } from "@/helpers/fretboardHelpers";
+import { theoryScaleDefinitions } from "@/helpers/musicTheory";
 import type {
   GuitarStringCount,
   PitchClass,
@@ -52,6 +53,7 @@ import type {
 } from "@/helpers/typesHelpers";
 import { setActiveProgressionChord } from "@/lib/redux/slices/fretboardSlice";
 import {
+  reconcileSelectedVoicingSignatures,
   resetProgressionDetail,
   setProgressionActiveStep,
   setProgressionVisualizationMode,
@@ -68,6 +70,8 @@ type ProgressionWorkspaceProps = { progression: ProgressionTemplate };
 type VoicingSet = [PlayableVoicing, ...PlayableVoicing[]];
 
 const harmonicScopeLabels: Record<ResolvedChord["harmonicScope"], string> = {
+  blues: "Blues harmony",
+  modal: "Modal harmony",
   borrowed: "Borrowed",
   chromatic: "Chromatic",
   diatonic: "Diatonic",
@@ -80,9 +84,11 @@ const getVoicings = (
   registeredTuning: RegisteredTuningState,
   stringCount: GuitarStringCount,
   tuning: readonly PitchClass[],
+  fretCount: number,
 ): VoicingSet => {
   const voicings = generateChordVoicings(
     buildResolvedChordVoicingRequest(chord, {
+      fretCount,
       registeredTuning,
       stringCount,
       tuning,
@@ -106,16 +112,9 @@ const getChordVisualization = (chord: ResolvedChord): ChordVisualization => ({
   })),
 });
 
-const getExactPositions = (voicing: PlayableVoicing): ReadonlySet<string> =>
-  new Set(
-    voicing.strings.flatMap((state) =>
-      state.kind === "fretted" ? [`${state.stringIndex}-${state.fret}`] : [],
-    ),
-  );
-
 const getCompatibleScaleLabel = (progression: ProgressionTemplate): string =>
   progression.compatibleScales
-    .map((scale) => scaleDefinitions[scale].label)
+    .map((scale) => theoryScaleDefinitions[scale].label)
     .join(" or ");
 
 const getSpokenDegree = (degreeLabel: string): string =>
@@ -166,27 +165,40 @@ export default function ProgressionWorkspace({
   const voicingsByStep = useMemo(
     () =>
       resolved.steps.map(({ chord }) =>
-        getVoicings(chord, registeredTuning, stringCount, tuning),
+        getVoicings(chord, registeredTuning, stringCount, tuning, fretCount),
       ),
-    [registeredTuning, resolved.steps, stringCount, tuning],
+    [fretCount, registeredTuning, resolved.steps, stringCount, tuning],
   );
-  const progressionAudioPlan = useMemo(
+  const selectedVoicings = useMemo(
     () =>
-      buildProgressionAudioPlan(
-        getSelectedProgressionVoicings(
-          resolved,
-          voicingsByStep,
-          selectedVoicingSignaturesByStepId,
-        ),
+      getSelectedProgressionVoicings(
+        resolved,
+        voicingsByStep,
+        selectedVoicingSignaturesByStepId,
       ),
     [resolved, selectedVoicingSignaturesByStepId, voicingsByStep],
   );
+  useEffect(() => {
+    const next = reconcileProgressionVoicingSignatures(
+      selectedVoicings,
+      selectedVoicingSignaturesByStepId,
+    );
+    if (next !== selectedVoicingSignaturesByStepId) {
+      dispatch(reconcileSelectedVoicingSignatures(next));
+    }
+  }, [dispatch, selectedVoicings, selectedVoicingSignaturesByStepId]);
+  const guitarConfigurationKey = getVoicingGuitarConfigurationKey({
+    fretCount,
+    registeredTuning,
+    stringCount,
+    tuning,
+  });
+  const progressionAudioPlan = useMemo(
+    () => buildProgressionAudioPlan(selectedVoicings),
+    [selectedVoicings],
+  );
   const activeVoicings = voicingsByStep[safeActiveStepIndex];
-  const selectedVoicing =
-    activeVoicings.find(
-      ({ signature }) =>
-        signature === selectedVoicingSignaturesByStepId[activeStep.id],
-    ) ?? activeVoicings[0];
+  const selectedVoicing = selectedVoicings[safeActiveStepIndex].voicing;
   const selectedLocation = getVoicingLocation(selectedVoicing);
   const locationGroups = useMemo(
     () => groupVoicingsByNeckRegion(activeVoicings),
@@ -203,7 +215,7 @@ export default function ProgressionWorkspace({
     ),
   );
   const selectedVoicingPositions = useMemo(
-    () => getExactPositions(selectedVoicing),
+    () => getVoicingFrettedPositions(selectedVoicing),
     [selectedVoicing],
   );
   const chordVisualization = useMemo(
@@ -385,6 +397,7 @@ export default function ProgressionWorkspace({
       )}
 
       <ProgressionPlayback
+        guitarConfigurationKey={guitarConfigurationKey}
         onActiveStepChange={followPlaybackStep}
         onSnapshotChange={setPlaybackSnapshot}
         plan={progressionAudioPlan}
@@ -629,15 +642,14 @@ export default function ProgressionWorkspace({
             Physical path
           </span>
           <h2 id="progression-shapes-heading">Progression shapes</h2>
+          <p>
+            Grip search: open strings–fret{" "}
+            {getEffectiveVoicingMaximumFret(fretCount)} of {fretCount} frets.
+          </p>
         </div>
         <div className="progressionWorkspace__shapeStrip">
           {resolved.steps.map((step, index) => {
-            const stepVoicings = voicingsByStep[index];
-            const voicing =
-              stepVoicings.find(
-                ({ signature }) =>
-                  signature === selectedVoicingSignaturesByStepId[step.id],
-              ) ?? stepVoicings[0];
+            const voicing = selectedVoicings[index].voicing;
             const location = getVoicingLocation(voicing);
 
             return (

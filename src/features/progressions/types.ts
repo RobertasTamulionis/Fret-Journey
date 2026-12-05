@@ -3,6 +3,7 @@ import type {
   ScaleDegree,
   ScaleName,
   SpelledNote,
+  TheoryScaleName,
   TonicName,
 } from "@/helpers/typesHelpers";
 
@@ -18,7 +19,9 @@ export type HarmonicScope =
   | "borrowed"
   | "secondary-dominant"
   | "modal-interchange"
-  | "chromatic";
+  | "chromatic"
+  | "modal"
+  | "blues";
 
 export type ChordFormulaId =
   | "power5"
@@ -37,7 +40,19 @@ export type ChordFormulaId =
   | "minor-add9"
   | "major6"
   | "minor6"
-  | "dominant7sus4";
+  | "dominant7sus4"
+  | "dominant9"
+  | "major9"
+  | "minor9"
+  | "dominant11"
+  | "minor11"
+  | "dominant13"
+  | "major13"
+  | "minor13"
+  | "dominant7-flat9"
+  | "dominant7-sharp9"
+  | "dominant7-sharp11"
+  | "dominant7-flat13";
 
 export type ChordToneRole =
   | "root"
@@ -47,7 +62,9 @@ export type ChordToneRole =
   | "fifth"
   | "sixth"
   | "seventh"
-  | "ninth";
+  | "ninth"
+  | "eleventh"
+  | "thirteenth";
 
 export type ChordToneBehavior =
   | "structural"
@@ -79,7 +96,8 @@ export type ChordFormulaBehavior = {
     | "seventh"
     | "suspended"
     | "added-tone"
-    | "sixth";
+    | "sixth"
+    | "extended";
   readonly omittable: readonly ChordToneRole[];
   readonly replaces: readonly ChordToneRole[];
 };
@@ -92,6 +110,7 @@ export type ChordFormula = {
   readonly romanSuffix: string;
   readonly suffix: string;
   readonly supportsAppliedDominant: boolean;
+  readonly voicingSupport?: "theory-only";
   readonly tones: readonly ChordFormulaTone[];
 };
 
@@ -142,7 +161,7 @@ export type ProgressionMeter = {
 
 export type ProgressionTemplate = {
   category: ProgressionCategory;
-  compatibleScales: readonly ScaleName[];
+  compatibleScales: readonly TheoryScaleName[];
   difficulty?: ProgressionDifficulty;
   explanation: string;
   form: ProgressionForm;
@@ -156,7 +175,7 @@ export type ProgressionTemplate = {
   steps: readonly ProgressionStep[];
   styleTags: readonly string[];
   title: string;
-  tonalFramework: ScaleName;
+  tonalFramework: TheoryScaleName;
 };
 
 export type ResolvedChordTone = SpelledNote & ChordFormulaTone;

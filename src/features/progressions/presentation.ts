@@ -4,6 +4,8 @@ const intervalNamesByRole: Record<
   ResolvedChordTone["role"],
   Partial<Record<number, string>>
 > = {
+  eleventh: { 5: "P11", 6: "A11" },
+  thirteenth: { 8: "m13", 9: "M13" },
   fifth: { 6: "d5", 7: "P5", 8: "A5" },
   fourth: { 5: "P4", 6: "A4" },
   ninth: { 1: "m9", 2: "M9", 3: "A9" },

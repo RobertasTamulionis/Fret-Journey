@@ -9,11 +9,13 @@ import {
 
 export type ProgressionPlaybackPhase = "idle" | "paused" | "playing";
 export type ProgressionPlaybackConfig = {
+  guitarConfigurationKey: string;
   bpm: number;
   loop: boolean;
   plan: ProgressionAudioPlan;
   preset: GuitarPresetId;
   volume: number;
+  transportIdentity?: string;
 };
 export type ProgressionPlaybackSnapshot = {
   activeStepIndex: number | null;
@@ -108,8 +110,17 @@ export class ProgressionPlaybackEngine {
       this.run = { anchorAudioTime: now, anchorBeat: beat };
     }
     this.config = next;
+    if (
+      previous.guitarConfigurationKey !== next.guitarConfigurationKey ||
+      previous.transportIdentity !== next.transportIdentity ||
+      !next.plan.available
+    ) {
+      this.stop();
+      this.error = next.plan.available ? null : next.plan.reason;
+      return;
+    }
     this.gain?.gain.setValueAtTime(gainForVolume(next.volume), now);
-    this.error = next.plan.available ? null : next.plan.reason;
+    this.error = null;
 
     if (this.mode === "playing" && (timelineChanged || presetChanged)) {
       for (const instrument of this.instruments.values())
@@ -131,6 +142,7 @@ export class ProgressionPlaybackEngine {
     if (!this.config.plan.available) throw new Error(this.config.plan.reason);
     const generation = ++this.activationGeneration;
     const context = await this.ensureContext();
+    if (generation !== this.activationGeneration || this.disposed) return;
     await this.prepareInstrument(context, this.config.preset);
     if (generation !== this.activationGeneration || this.disposed) return;
     this.startRun(context, 0);
@@ -140,6 +152,7 @@ export class ProgressionPlaybackEngine {
     if (this.mode !== "paused") return;
     const generation = ++this.activationGeneration;
     const context = await this.ensureContext();
+    if (generation !== this.activationGeneration || this.disposed) return;
     await this.prepareInstrument(context, this.config.preset);
     if (generation !== this.activationGeneration || this.disposed) return;
     this.startRun(context, this.pausedBeat);
@@ -233,7 +246,9 @@ export class ProgressionPlaybackEngine {
     const promise = instrument.load().then(
       () => {
         this.statuses.set(preset, "ready");
-        this.error = null;
+        this.error = this.config.plan.available
+          ? null
+          : this.config.plan.reason;
       },
       (error: unknown) => {
         this.statuses.set(preset, "error");

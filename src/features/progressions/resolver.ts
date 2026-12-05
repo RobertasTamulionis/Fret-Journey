@@ -14,6 +14,7 @@ import type {
 import { getChordFormula } from "./chordFormulas";
 import type {
   AppliedChordTarget,
+  ChordFormula,
   DegreeAlteration,
   HarmonicScope,
   ProgressionStep,
@@ -213,6 +214,26 @@ export const deriveRomanNumeral = (spec: RelativeChordSpec): string => {
     : `${chordRoman}/${bassRoman}`;
 };
 
+export const spellChordFormulaTones = (
+  root: SpelledNote,
+  formula: ChordFormula,
+): ResolvedChordTone[] =>
+  formula.tones.map((formulaTone) => {
+    const pitchClass = getPitchClassAtOffset(
+      root.pitchClass,
+      formulaTone.semitones,
+    );
+
+    return {
+      ...spellPitchClassAtDiatonicOffset(
+        root.name,
+        pitchClass,
+        formulaTone.diatonicSteps,
+      ),
+      ...formulaTone,
+    };
+  });
+
 export const resolveRelativeChord = (
   spec: RelativeChordSpec,
   tonic: TonicName,
@@ -229,21 +250,7 @@ export const resolveRelativeChord = (
     ? deriveAppliedDominantRoot(spec.appliedTo)
     : spec.root;
   const root = resolveRelativeDegree(tonic, relativeRoot);
-  const tones: ResolvedChordTone[] = formula.tones.map((formulaTone) => {
-    const pitchClass = getPitchClassAtOffset(
-      root.pitchClass,
-      formulaTone.semitones,
-    );
-
-    return {
-      ...spellPitchClassAtDiatonicOffset(
-        root.name,
-        pitchClass,
-        formulaTone.diatonicSteps,
-      ),
-      ...formulaTone,
-    };
-  });
+  const tones = spellChordFormulaTones(root, formula);
   const bass = spec.bass ? resolveRelativeDegree(tonic, spec.bass) : undefined;
 
   if (bass && !tones.some(({ pitchClass }) => pitchClass === bass.pitchClass)) {

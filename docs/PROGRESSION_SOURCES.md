@@ -1,4 +1,4 @@
-# Progression Lab source and provenance ledger
+# Progression source and provenance ledger
 
 Retrieved and reviewed: 2026-08-21.
 
@@ -8,6 +8,80 @@ original Fret Journey theory templates. It does not claim statistical
 frequency, song association, or direct extraction from any third-party corpus.
 Raw source archives, song titles, artists, lyrics, and complete charts are not
 included in the application bundle.
+
+## Explorer expansion, 2026-11-28
+
+`fret-journey-explorer-editorial-2026-11` credits 290 independently authored
+harmonic definitions, titles and short descriptions. The four source files
+under `src/data/explorer/` declare each sequence and its explanation
+individually. They use common theory vocabulary and the existing formula
+registry. This edition used no imported corpus, commercial book, song chart
+or third-party prose. The entries are marked `reviewed` for project editorial
+review. There was no independent external musical review.
+
+The audit assigned 210 of the 225 Lab records to Explorer by their musical
+function. The 15 exclusions and category exceptions are recorded in
+`src/data/explorer/reuse.ts`. Two exclusions are timing variants of retained
+harmonies, Short Rhythm Turnaround and Relative Minor Two Five. The rest are
+overlapping excerpts or examples with a more differentiated counterpart.
+The compact Lab catalog retains all 225 records.
+
+| Collection | Reused primary | New primary | Primary total | Memberships |
+| --- | ---: | ---: | ---: | ---: |
+| The Classics | 61 | 64 | 125 | 125 |
+| Minor & Emotional | 57 | 68 | 125 | 125 |
+| Rock & Metal | 40 | 110 | 150 | 151 |
+| Advanced Harmony | 52 | 48 | 100 | 100 |
+| Total | 210 | 290 | 500 | 501 |
+
+Axis Four retains its secondary Rock & Metal placement and collection note.
+The contents total 500 editorial records, 500 rhythmic identities and 500
+harmonic identities in Explorer. Across both editions there are 515 editorial
+and rhythmic records and 513 harmonic identities. Lab's two timing variants
+are included in those whole-library totals.
+
+Primary-entry distribution:
+
+- Difficulty: 164 beginner, 253 intermediate, 83 advanced.
+- Framework: 204 Major, 139 Natural Minor, 51 Harmonic Minor, 23 Phrygian
+  Dominant, 21 Phrygian, 20 Dorian, 19 Minor Blues, 10 Mixolydian, 8 Melodic
+  Minor, 5 Lydian.
+- Chord events: 23 two, 76 three, 236 four, 99 five, 46 six, 14 seven, 6 eight.
+- Genre and style tags: jazz 52, cinematic 46, songwriting 45, minor-key 30,
+  modal 29, pop 28, indie 27, turnaround 26, voice-leading 24, blues 19,
+  folk 18, punk 18, heavy metal 16, melodic metal 16, foundations 15,
+  cadence 15, rock 15, modal-interchange 15, classical-color 15,
+  pedal-harmony 15, score 15, storytelling 15, tonicization 14,
+  functional-harmony 14, gospel 14, rnb 14, traditional 14, riff-harmony 14,
+  chromatic-mediant 13, color-harmony 13, acoustic 12, classic rock 9,
+  thrash 9, circle 9, metalcore 8, hard rock 5, alternative rock 5,
+  progressive metal 5, soul 5, grunge 4, alternative metal 4, modern metal 4,
+  atmospheric metal 4, cinematic metal 3.
+- Mood tags: dramatic 64, resolved 44, anthemic 38, tense 37, warm 32, dark 31,
+  driving 30, bright 29, reflective 27, open 25, fluid 25, earthy 24,
+  atmospheric 22, melancholic 17, restless 17, formal 15, immediate 15,
+  bittersweet 15, surprising 15, hypnotic 15, cinematic 15, propulsive 14,
+  uplifting 14, exotic 14, upbeat 14, sophisticated 14, forward-moving 14,
+  uncanny 13, expansive 13, aggressive 12, flowing 9, inevitable 9, suspended
+  8, luminous 5, unsettled 5.
+
+Tags can overlap, so their totals can exceed 500.
+
+The audit prioritized open gaps in power-chord phrasing, chromatic and
+Phrygian rock harmony, melodic minor, and extended and altered dominants.
+New harmonic identities were checked against all 225 legacy records, including
+excluded records. Editorial checks also compared similar short forms:
+short circle excerpts were omitted in favor of fuller statements, and
+closely related cadences were retained where a distinguishing bass line,
+defining extension or different destination gives the player a useful
+comparison. Genre tags suggest musical applications. They make no claims
+about historical prevalence or about a progression constituting a riff.
+
+The reference guitar is six-string Standard E, 24 frets, in A. Full-library
+verification uses Power for all-power progressions and Smooth voice leading
+for the other progressions. It requires original harmony, required tones,
+authored bass and timing. See `npm run explorer:library:check` for the
+complete arrangement pass and its representative tuning checks.
 
 ## Production catalog sources
 

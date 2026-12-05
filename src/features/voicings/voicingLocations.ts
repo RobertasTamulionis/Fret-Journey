@@ -1,4 +1,5 @@
 import { chordVoicingMaximumFret } from "./generateChordVoicings";
+import { expandedVoicingLimits } from "./policies";
 import type { PlayableVoicing } from "./types";
 
 export const voicingNeckRegions = [
@@ -8,7 +9,16 @@ export const voicingNeckRegions = [
   { id: "frets-9-12", label: "Frets 9–12", order: 3 },
 ] as const;
 
-export type VoicingNeckRegion = (typeof voicingNeckRegions)[number];
+const upperNeckRegions = [
+  { id: "frets-13-16", label: "Frets 13–16", order: 4 },
+  { id: "frets-17-20", label: "Frets 17–20", order: 5 },
+  { id: "frets-21-24", label: "Frets 21–24", order: 6 },
+] as const;
+
+export type VoicingNeckRegion = (
+  | typeof voicingNeckRegions
+  | typeof upperNeckRegions
+)[number];
 export type VoicingNeckRegionId = VoicingNeckRegion["id"];
 
 export type VoicingLocation = {
@@ -47,7 +57,10 @@ const getRegion = (
     return voicingNeckRegions[2];
   }
 
-  return voicingNeckRegions[3];
+  if (lowestFrettedFret <= 12) return voicingNeckRegions[3];
+  if (lowestFrettedFret <= 16) return upperNeckRegions[0];
+  if (lowestFrettedFret <= 20) return upperNeckRegions[1];
+  return upperNeckRegions[2];
 };
 
 const getLocationLabel = (
@@ -86,9 +99,13 @@ export const getVoicingLocation = (
 
   const lastFret = Math.max(...soundingFrets);
 
-  if (lastFret > chordVoicingMaximumFret) {
+  const maximumFret =
+    voicing.generatorVersion === "dynamic-chord-v2"
+      ? expandedVoicingLimits.maximumFret
+      : chordVoicingMaximumFret;
+  if (lastFret > maximumFret) {
     throw new RangeError(
-      `Generated voicing ${voicing.signature} exceeds fret ${chordVoicingMaximumFret}`,
+      `Generated voicing ${voicing.signature} exceeds fret ${maximumFret}`,
     );
   }
 
@@ -123,7 +140,12 @@ export const groupVoicingsByNeckRegion = (
 ): VoicingLocationGroup[] => {
   const locations = voicings.map(getVoicingLocation).sort(compareLocations);
 
-  return voicingNeckRegions.map((region) => ({
+  const regions = voicings.some(
+    (voicing) => voicing.generatorVersion === "dynamic-chord-v2",
+  )
+    ? [...voicingNeckRegions, ...upperNeckRegions]
+    : voicingNeckRegions;
+  return regions.map((region) => ({
     id: region.id,
     label: region.label,
     locations: locations.filter(

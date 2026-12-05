@@ -12,6 +12,7 @@ import {
   getScaleTones,
   normalizePitchClass,
   scaleDefinitions,
+  theoryScaleDefinitions,
 } from "./musicTheory";
 import type {
   GuitarStringCount,
@@ -655,10 +656,18 @@ export const buildCagedChordShape = (
 };
 
 // Five-note cores keep the Pentatonic system at two notes per string.
-const pentatonicIntervalsByScale: Partial<Record<ScaleName, number[]>> = {
-  major: [0, 2, 4, 7, 9],
-  minor: [0, 3, 5, 7, 10],
-  blues: [0, 3, 5, 7, 10],
+const majorPentatonicIntervals = theoryScaleDefinitions[
+  "major-pentatonic"
+].tones.map(({ semitones }) => semitones);
+const minorPentatonicIntervals = theoryScaleDefinitions[
+  "minor-pentatonic"
+].tones.map(({ semitones }) => semitones);
+const pentatonicIntervalsByScale: Partial<
+  Record<ScaleName, readonly number[]>
+> = {
+  major: majorPentatonicIntervals,
+  minor: minorPentatonicIntervals,
+  blues: minorPentatonicIntervals,
 };
 
 const buildTwoNotesPerStringShape = (

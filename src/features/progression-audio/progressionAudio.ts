@@ -1,5 +1,4 @@
 import type { ScheduledMusicalEvent } from "@/features/audio/types";
-import type { ResolvedProgression } from "@/features/progressions";
 import type { PlayableVoicing } from "@/features/voicings";
 
 export type ProgressionAudioStep = {
@@ -142,21 +141,4 @@ export const planProgressionEventsInWindow = ({
   return scheduled;
 };
 
-export const getSelectedProgressionVoicings = (
-  progression: Pick<ResolvedProgression, "steps">,
-  voicingsByStep: readonly (readonly PlayableVoicing[])[],
-  selectedSignatures: Readonly<Record<string, string>>,
-): readonly ProgressionAudioStep[] =>
-  progression.steps.map((step, index) => {
-    const choices = voicingsByStep[index];
-    const voicing =
-      choices.find(
-        ({ signature }) => signature === selectedSignatures[step.id],
-      ) ?? choices[0];
-    if (!voicing) {
-      throw new Error(
-        `No playable voicing is available for ${step.chord.name}.`,
-      );
-    }
-    return { durationBeats: step.durationBeats, id: step.id, voicing };
-  });
+export { getSelectedProgressionVoicings } from "@/features/voicings/progressionSelection";

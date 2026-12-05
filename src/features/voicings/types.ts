@@ -1,14 +1,7 @@
+import type { ChordToneRole } from "@/features/progressions";
 import type { GuitarStringCount, PitchClass } from "@/helpers/typesHelpers";
 
-export type VoicingToneRole =
-  | "root"
-  | "second"
-  | "third"
-  | "fourth"
-  | "fifth"
-  | "sixth"
-  | "seventh"
-  | "ninth";
+export type VoicingToneRole = ChordToneRole;
 
 export type ChordVoicingTone = {
   name: string;
@@ -18,6 +11,8 @@ export type ChordVoicingTone = {
 };
 
 export type ChordVoicingRequest = {
+  voicingSupport?: "theory-only";
+  fretCount: number;
   bassPitchClass?: PitchClass;
   chordName: string;
   registeredOpenMidi?: readonly number[] | null;
@@ -62,6 +57,7 @@ export type PlayableVoicing = {
   authoredBassPitchClass?: PitchClass;
   barre?: Array<{
     fret: number;
+    finger?: 1 | 2 | 3 | 4;
     fromStringIndex: number;
     toStringIndex: number;
   }>;
@@ -80,7 +76,7 @@ export type PlayableVoicing = {
     stringIndex: number;
   }>;
   fretSpan: number;
-  generatorVersion: "dynamic-chord-v1";
+  generatorVersion: "dynamic-chord-v1" | "dynamic-chord-v2";
   omissions: VoicingToneRole[];
   rank: number;
   registerStatus: "pitch-class-only" | "verified";

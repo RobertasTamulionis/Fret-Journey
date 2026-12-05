@@ -13,7 +13,9 @@ must follow this contract and pass `npm run theory:check` before it is changed.
   B, and C♭.
 - Those spellings are reused as tonics for every supported scale. A supported
   tonic/scale pairing is not necessarily a conventional key signature.
-- Double sharps and double flats are supported when a scale requires them.
+- Written notes support up to triple sharps and flats when the diatonic letter
+  requires them. The selectable tonics and relative degree alterations retain
+  their existing limits.
 - Tuning controls may show paired enharmonic pitch-class labels such as C♯/D♭
   because custom tuning selects a sounding pitch class, not a tonal spelling.
 
@@ -35,6 +37,26 @@ derived from the selected tonic and scale.
 “Minor Blues” is explicit because major and minor blues scales are different.
 The I–IV–V display is labeled and implemented as common blues harmony; it is not
 described as harmony obtained by stacking only notes of the minor-blues scale.
+
+### Analysis collections
+
+Major and Natural Minor also represent Ionian and Aeolian respectively. They
+retain their existing IDs. The same scale tone helper supports Dorian, Phrygian,
+Lydian, Mixolydian, Locrian, ascending melodic minor, major/minor pentatonic,
+and major blues. The existing Minor Blues scale remains the canonical minor
+blues collection. These additional collections are available to theory and
+catalog metadata. The five guitar scale controls and saved Builder context IDs
+keep their existing set.
+
+The tonal framework names the tonal center and collection used to interpret a
+progression. The catalog's reviewed scale context is an editorial label.
+`compareHarmonyToScale` compares sounding pitch classes against a specifically
+rooted collection and reports missing tones, including whether all required
+tones fit. It can compare a whole progression or one chord against a candidate
+chord scale. Neither pitch-set containment nor a missing tone determines the
+best improvisation choice. A practical scale can omit chord tones, and players
+can introduce tension deliberately. No chord-scale recommendation engine is
+implied by this comparison.
 
 ## Musical context analysis
 
@@ -233,6 +255,39 @@ fifth. It has no third, so downstream analysis must not infer major or minor
 quality and Improvisation Mode must report its Target the Third objective as
 unavailable.
 
+#### Extended and altered formulas
+
+The following rows include the theoretical stack. Scale degrees above 8 retain
+their compound interval numbers and letters, regardless of the pitch-class
+octave reduction used for comparison.
+
+| Suffix | Degrees above root | Optional roles in expanded voicings |
+| --- | --- | --- |
+| 9 | 1 3 5 ♭7 9 | 5 |
+| maj9 | 1 3 5 7 9 | 5 |
+| m9 | 1 ♭3 5 ♭7 9 | 5 |
+| 11 | 1 3 5 ♭7 9 11 | 3, 5, 9 |
+| m11 | 1 ♭3 5 ♭7 9 11 | 5, 9 |
+| 13 | 1 3 5 ♭7 9 11 13 | 5, 9, 11 |
+| maj13 | 1 3 5 7 9 11 13 | 5, 9, 11 |
+| m13 | 1 ♭3 5 ♭7 9 11 13 | 5, 9, 11 |
+| 7(♭9) | 1 3 5 ♭7 ♭9 | 5 |
+| 7(♯9) | 1 3 5 ♭7 ♯9 | 5 |
+| 7(♯11) | 1 3 5 ♭7 ♯11 | 5 |
+| 7(♭13) | 1 3 5 ♭7 ♭13 | 5 |
+
+The dominant 11 stack retains the major third in theory and marks it optional
+in practice because it clashes with the natural 11. The natural 11 in a 13
+stack is optional, and an altered extension retains its named diatonic letter
+(e.g. D♯ in C7(♯9), even though it sounds like E♭). Required and optional flags
+govern expanded voicing for these chord identities, following
+the distinction between theoretical spelling and actual voicing in
+[Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/chord-symbols/).
+All twelve new formulas are gated out of the compact policy. The expanded
+policy resolves grips where the instrument and policy permit them. The playable
+catalog and Builder continue to use compact policy, whose existing 17 Builder
+choices and stored definitions remain supported.
+
 ### Local authored progressions
 
 Progression Builder definitions use absolute, explicitly spelled roots rather
@@ -245,8 +300,7 @@ at four beats per chord without enrolling them in the static catalog.
 
 Chord tones are spelled by both pitch interval and diatonic letter movement.
 This preserves spellings such as F♯ rather than G♭ when F♯ is the chordal
-third, and continues to support double accidentals where the selected tonic
-requires them.
+third, and preserves the written accidental where the chord requires it.
 
 ### Roman labels and harmonic scope
 
@@ -258,6 +312,16 @@ add their conventional symbols. Borrowed, applied, modal-interchange, and
 chromatic scope is authored metadata and is surfaced by the interface rather
 than inferred only from capitalization.
 
+Catalog validation checks that a diatonic or modal step's chord tones are
+contained in its declared framework. Here the existing diatonic label means
+within the stated scale, including harmonic minor. Modal harmony within a
+stated mode has its own scope. Borrowing and interchange are editorial accounts
+of the source of a color, secondary dominant labels require a valid applied
+target and dominant root, and chromatic is used for color without a more
+specific implied function. Blues harmony has its own scope. Its dominant
+chords can sit outside the reviewed minor blues improvisation collection.
+Catalog device filters use the scopes actually present in the progression.
+
 ## Progression catalog contract
 
 Every shipped template has a stable ID and slug, compatible tonal frameworks,
@@ -266,10 +330,24 @@ an editorial-review state, and one or more valid source-ledger references. A
 template may instead cite the explicit Fret Journey editorial source record
 when it is an original theory exercise rather than a corpus-derived claim.
 
-Catalog size never counts transpositions. Its normalized uniqueness signature
-includes tonal framework, ordered relative chord specifications, durations,
-and basses. For a loop, cyclic rotations share one canonical signature and
-cannot be counted as separate entries. Distinct source works may contribute to
+Editorial identity is the stable catalog ID and slug. Harmonic sequence
+identity uses tonic-relative root pitch class, chord formula, explicit bass
+pitch class, and loop or sequence form. Rhythmic sequence identity also includes
+the beat duration of every step. Both canonicalize loop rotations, preserve
+sequence order, and ignore voicings, key, enharmonic spelling and editorial
+analysis. They preserve event boundaries and distinguish a specified bass from
+an unspecified one. They do not model meter or tempo, and do not equate functional substitutions,
+different tonic-relative harmonies, or shortened repetitions. The older
+analysis-aware signature remains available separately.
+
+The 225 compact Lab editorial records cover 225 rhythmic sequences and 223
+harmonic sequences. The two timing-only pairs remain in Lab. Explorer reuses
+210 Lab references and adds 290 reviewed original definitions. Its 500
+harmonic identities are counted once across 501 memberships. Explorer uses
+the same progression schema and resolver. Its validation admits reviewed
+records and expanded chord formulas while the compact validation continues
+to require verified records and compact-compatible formulas.
+Distinct source works may contribute to
 frequency evidence, but repeated sections within one work count once. The
 production bundle contains only reviewed relative templates and source IDs,
 not raw corpus files, song titles, artist names, lyrics, or complete song
@@ -436,11 +514,8 @@ all 1,395 scale chords and all 14,475 resolved progression events on each
 registered 6-, 7-, and 8-string default: 47,610 chord-and-tuning contexts with
 at least one complete generated result.
 
-The voicing record can represent omissions, doublings, fingers, and barres for
-future verified features, but `dynamic-chord-v1` does not invent any of them.
-Its diagrams support every current triad, seventh, ninth, suspended, added-tone,
-sixth, and slash-bass chord. Shell voicings and omission-based reductions remain
-separate future policies rather than silent substitutions.
+The compact policy does not emit omissions, doublings, or fingerings. Its
+diagrams support the existing playable catalog and Builder chord sets.
 
 Seven- and eight-string results always contain seven or eight explicit string
 states. A shape that uses fewer strings mutes the remainder; it is never
@@ -457,6 +532,173 @@ chosen grip. `All Chord Tones` displays every matching pitch class across the
 neck. Choosing a generated grip returns the interface to `Selected Voicing` so
 the requested physical assignment is visible. These modes are never described
 as equivalent.
+
+
+Progression selection and guitar changes use one resolved voicing per authored
+step. Valid signatures are preserved against newly generated candidates; invalid
+signatures deterministically select the first ranked candidate, and removed step
+selections are discarded. Catalog diagrams, exact-position fretboard views,
+shape previews, Builder diagrams, and audio use those same resolved objects.
+No selected voicing objects or MIDI pitches are retained across regeneration.
+
+Voicing requests include the global configured fret count. The effective search
+range is open strings through `min(configured fret count, 12)`; selecting a
+24-fret instrument does not enable upper-neck generation. Both progression
+workspaces disclose the effective range separately from the instrument range.
+
+Changing string count, ordered tuning pitch classes, registered octave pitches
+or register status, or configured fret count stops progression playback, resets
+the transport to idle at beat zero, cancels scheduled sources, and invalidates
+pending sample activations. Restoring a registered tuning requires a fresh Play
+action. An unavailable plan cannot keep a running or paused transport. Ordinary
+BPM, volume, guitar-sound, loop, and grip changes retain existing behavior when
+the guitar configuration is unchanged.
+
+### Expanded voicing policy
+
+The shared generator also supports an opt-in `dynamic-chord-v2` search through
+`searchExpandedChordVoicings(request, policy)`. Requests still use the global
+guitar configuration. The policy limits voices, optional omissions, per-role
+occurrences, bass, fret range, fretted span, open strings, internal string gaps,
+family, and fingering. Formula-required roles, policy-required roles, and an
+authored or requested bass cannot be omitted. An authored bass takes precedence
+over a conflicting policy. Pitch-class-only tuning uses the lowest physical
+sounding string as a bass proxy and never emits MIDI or register-dependent
+families. Doublings record the roles sounded more than once, while the string
+states give their exact counts and pitches.
+
+| Family | Eligibility |
+| --- | --- |
+| Traditional open | Complete major/minor triad, at least four adjacent voices, at least one open string, all frets within 0–4 |
+| Movable full | Complete chord, at least four adjacent voices, no open strings |
+| Barre | A validated fingering that uses a barre |
+| Power | A root/perfect-fifth formula, with repeated roles allowed by policy |
+| Compact triad | Complete tertian triad, exactly three adjacent voices, fretted span at most three |
+| Triad inversion | Complete tertian triad with a verified nonroot bass |
+| Spread triad | Complete three-voice tertian triad spanning more than an octave in verified register |
+| Drop 2 | Complete, four distinct voices of a tertian seventh chord; raising the bass an octave restores a close-position inversion with that note second-highest |
+| Extended | At least one sounded ninth, eleventh, or thirteenth role |
+
+A grip may belong to multiple families. Open-position eligibility describes
+geometry and harmony, so it is wider than a fixed vocabulary of named grips.
+The Drop 2 test follows the close-position derivation described by
+[Berklee Online](https://online.berklee.edu/takenote/voice-leading-for-guitar/).
+The engine assigns no CAGED labels.
+
+Fretted span excludes open strings. The geometry envelope allows a maximum
+span of three frets in positions 1–3 and four above that, further restricted
+by policy. Fingering may use up to four distinct fretting fingers and one
+index barre at the lowest fretted position. Barre endpoints must sound at
+the barred fret. Intervening notes above the barre receive separate fingers;
+open, muted, or lower-fretted strings invalidate a crossing. Geometry-only
+results omit finger assignments. Ergonomics remain uncertain even after an
+assignment, including stretches across strings and muting skipped strings.
+
+Expanded search groups positions by their lowest positive fret, with a separate
+all-open window. It prunes impossible tone coverage, voice count, doubling,
+and internal gaps. The effective maximum is the lesser of policy, configured
+fret count, and fret 24. Each window has a 6,000-node budget and contributes up
+to 64 shortlisted results. The final limit is 16 by default and at most 32.
+Ranking combines omissions, span, finger/barre complexity, gaps, and enabled
+style preferences. Selection adds diversity by neck position, string set,
+bass, register, family, and voice count. The result distinguishes an
+unavailable policy, missing register, no match, or budget exhaustion. A result
+is a bounded shortlist, not an exhaustive enumeration. No global cache is used.
+
+Catalog details and Builder still use their existing compact voicings.
+
+### Complete progression arrangements
+
+`generateProgressionArrangements` accepts a resolved loop or sequence of two
+through eight events, the global guitar snapshot, and an arrangement policy.
+`createArrangementEngine` exposes the same on-demand operation with bounded
+session caches. Results keep stable source and event identities, beat
+durations, original and arranged chords, exact selected voicings, transitions,
+limitations, and per-step search ranges and diagnostics. Successful results
+are frozen snapshots. Timing metrics are separate from deterministic identity.
+
+| Policy | Candidate eligibility and emphasis |
+| --- | --- |
+| Open position | Traditional-open family through fret 4, favoring lower positions and fewer fingers |
+| Movable full | Complete adjacent closed grips, favoring consistent string sets and small position shifts |
+| Validated barre | A validated barre at each step, with costs for barre width and position shifts |
+| Compact triad | Complete three-voice compact triads, with emphasis on string sets and the upper voice |
+| Smooth voice leading (mixed grips) | Any eligible expanded grip with verified register, with greater weight on matched MIDI movement, retained voices and the outer voices |
+| Spread triad | Complete three-voice spread triads in verified register |
+| Drop 2 | Four-voice Drop 2 seventh chords in verified register |
+| Extended | Extended-family grips that sound their defining required tones, with costs for optional omissions and fretting complexity |
+| Power | Authored root/perfect-fifth chords, two or three adjacent voices, at most one doubled root, and root bass unless a slash bass is authored |
+| Power-chord reduction | The same power voicing rules after explicitly reducing the authored harmony |
+
+Strict policies require a family match at every step. Required tones, chord
+quality, defining extensions, and authored slash notes follow the shared chord
+and voicing contracts. The reduction policy retains the spelling of each
+root, the timing, and any slash note that is the root or perfect fifth. It
+requires those tones to exist in the original chord. The result records all
+removed tones and rejects a reduction that would require changing an authored
+bass or adding a fifth. Processing an existing power progression leaves its
+harmony preserved.
+
+Registered grip voices are sorted by MIDI. An order-preserving match pairs
+every voice on the smaller side to a subset of the larger, minimizing total
+absolute semitone movement and preferring more exact MIDI matches on ties.
+The transition cost combines matched mean movement, a six-semitone-equivalent
+penalty per unmatched voice, retained notes, and movement of the actual bass
+and highest pitches. Physical cost tracks position shift and sounding-string
+changes separately. Per-grip costs include generator rank, fretting fingers,
+barre width, omissions, and missing voices relative to the largest shortlisted
+grip for that step. The costs use policy weights. This is a register and
+geometry model. It does not track an individual finger or voice across more
+than one transition, interpret suspensions or resolutions, or measure comfort.
+
+The optimizer uses dynamic programming over bounded per-chord shortlists. For
+each first grip it finds the least-cost complete path, including a closing
+edge only for loops. The first result is optimal within that graph. The
+remaining results are heuristic alternatives from other starting grips. Each
+must differ from every retained result in at least half the steps, with a
+minimum of two steps, based on four-fret regions, sounding string sets, verified
+bass role and upper pitch, and barre extent. Up to four paths may be requested.
+
+The first release covers all nine registered presets and the configured fret
+limit through at most fret 24. Pitch-class-only tunings can yield physical grips
+with an authored bass on the lowest physical sounding string. These results
+carry no verified pitch order, MIDI transition scores or pitched audio. Smooth
+voice leading, spread, and Drop 2 require register. A search can return a valid
+result with truncation, a budget-complete empty layer with no eligible
+arrangement, or an inconclusive truncated empty layer. Inconclusive misses
+are not cached as absence. Even budget-complete results retain bounded
+shortlists of grips.
+
+An engine reuses equivalent chord requests within an operation. Separate
+candidate and successful-arrangement LRU caches default to 64 and 12 entries.
+Keys incorporate generator and policy versions, ordered musical data, and
+the global string count, tuning pitch classes, register status and MIDI
+pitches, and fret count. Derived results stay in memory.
+
+Explorer identifies the collection and catalog progression in its path.
+Its URL query owns `key`, `style` and one-based `alt`. Missing, duplicate or
+invalid values fall back to the shared tonic at workspace entry, Smooth voice
+leading, or alternative 1 as applicable. The workspace canonicalizes the
+query without adding a history entry. Key and style changes add entries,
+reset the playback selection to arrangement 1, and update the shared Redux
+tonic from the URL. All available paths are displayed in engine order. An
+ordinal outside the returned list defaults to arrangement 1 for playback and
+retains the requested ordinal with a notice.
+The ordinal can resolve differently when the guitar configuration changes.
+Collection browsing uses `q`, `difficulty`, `genre`, `mood`, `framework`,
+and `chords` in the URL. A workspace preserves the originating filter query
+for its collection breadcrumb. Filters never participate in arrangement
+generation or musical selection.
+
+Explorer generates on demand with one bounded engine per browser tab.
+Generation is scheduled after a paint opportunity and runs synchronously.
+Changing the active source, key, style, or guitar invalidates the old result.
+Playing another arrangement replaces `alt` using the existing paths. Explorer
+renders each path with the shared chord diagram and passes the playing path's
+steps to `buildProgressionAudioPlan`. One shared transport resets and cancels
+pending sample activation when the arrangement or guitar configuration changes.
+A row's Play action starts its path after that reset. A newly opened workspace
+is idle.
 
 ## Authored and resolved Practice tablature contract
 
@@ -549,6 +791,7 @@ Run:
 
 ```sh
 npm run theory:check
+npm run progression:theory:check
 npm run practice:audio:check
 npx tsc --noEmit
 ```

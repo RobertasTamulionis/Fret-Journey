@@ -1,7 +1,14 @@
 import { isProductionCatalogSourceId } from "@/data/progressionSources";
-import { tonicOptions } from "@/helpers/musicTheory";
-import type { ScaleName } from "@/helpers/typesHelpers";
-import { isChordFormulaId } from "./chordFormulas";
+import { isTheoryScaleName, tonicOptions } from "@/helpers/musicTheory";
+import {
+  isChordFormulaId,
+  supportsCurrentChordVoicings,
+} from "./chordFormulas";
+import { compareHarmonyToScale, isModalFramework } from "./harmony";
+import {
+  getHarmonicSequenceIdentity,
+  getRhythmicSequenceIdentity,
+} from "./identity";
 import { resolveRelativeChord } from "./resolver";
 import type {
   ProgressionCategory,
@@ -9,7 +16,7 @@ import type {
   ProgressionTemplate,
   RelativeChordSpec,
 } from "./types";
-import { isRelativeDegree, isScaleName } from "./validators";
+import { isRelativeDegree } from "./validators";
 
 export const progressionCategories: readonly ProgressionCategory[] = [
   "major-diatonic",
@@ -42,6 +49,8 @@ export type ProgressionCatalogValidation = {
   count: number;
   issues: readonly ProgressionCatalogIssue[];
   uniqueSignatureCount: number;
+  distinctHarmonicSequenceCount: number;
+  distinctRhythmicSequenceCount: number;
   valid: boolean;
 };
 
@@ -104,6 +113,7 @@ const validateChordSpec = (
   template: ProgressionTemplate,
   step: ProgressionStep,
   issues: ProgressionCatalogIssue[],
+  allowExpandedVoicings: boolean,
 ): void => {
   if (!isRelativeDegree(step.chord.root)) {
     addIssue(issues, {
@@ -137,6 +147,18 @@ const validateChordSpec = (
     });
   }
 
+  if (
+    !allowExpandedVoicings &&
+    isChordFormulaId(step.chord.formulaId) &&
+    !supportsCurrentChordVoicings(step.chord.formulaId)
+  ) {
+    addIssue(issues, {
+      code: "unsupported-voicing-formula",
+      message: `${step.id} uses a theory-only chord formula`,
+      templateId: template.id,
+    });
+  }
+
   if (!Number.isFinite(step.durationBeats) || step.durationBeats <= 0) {
     addIssue(issues, {
       code: "invalid-duration",
@@ -159,7 +181,20 @@ const validateChordSpec = (
 
   for (const { name: tonic } of tonicOptions) {
     try {
-      resolveRelativeChord(step.chord, tonic);
+      const chord = resolveRelativeChord(step.chord, tonic);
+      if (
+        (scope === "diatonic" || scope === "modal") &&
+        isTheoryScaleName(template.tonalFramework) &&
+        !compareHarmonyToScale([chord], tonic, template.tonalFramework)
+          .containsAllChordTones
+      ) {
+        addIssue(issues, {
+          code: "out-of-framework-tone",
+          message: `${step.id} (${chord.name}) is labelled ${scope} but has tones outside ${template.tonalFramework}`,
+          templateId: template.id,
+        });
+        break;
+      }
     } catch (error) {
       addIssue(issues, {
         code: "transposition-failed",
@@ -173,6 +208,7 @@ const validateChordSpec = (
 export const validateProgressionCatalog = (
   catalog: readonly ProgressionTemplate[],
   minimumCount = minimumProgressionCatalogCount,
+  audience: "compact" | "explorer" = "compact",
 ): ProgressionCatalogValidation => {
   const issues: ProgressionCatalogIssue[] = [];
   const categoryCounts = emptyCategoryCounts();
@@ -180,6 +216,8 @@ export const validateProgressionCatalog = (
   const slugs = new Set<string>();
   const stepIds = new Set<string>();
   const signatures = new Map<string, string>();
+  const harmonicSequences = new Set<string>();
+  const rhythmicSequences = new Map<string, string>();
 
   if (catalog.length < minimumCount) {
     addIssue(issues, {
@@ -231,7 +269,10 @@ export const validateProgressionCatalog = (
       });
     }
 
-    if (template.reviewStatus !== "verified") {
+    if (
+      template.reviewStatus !== "verified" &&
+      !(audience === "explorer" && template.reviewStatus === "reviewed")
+    ) {
       addIssue(issues, {
         code: "not-verified",
         message: `${template.id} is not editorially verified`,
@@ -239,7 +280,7 @@ export const validateProgressionCatalog = (
       });
     }
 
-    if (!isScaleName(template.tonalFramework)) {
+    if (!isTheoryScaleName(template.tonalFramework)) {
       addIssue(issues, {
         code: "invalid-framework",
         message: `${template.id} has an invalid tonal framework`,
@@ -249,9 +290,7 @@ export const validateProgressionCatalog = (
 
     if (
       template.compatibleScales.length === 0 ||
-      !template.compatibleScales.every((scale): scale is ScaleName =>
-        isScaleName(scale),
-      ) ||
+      !template.compatibleScales.every(isTheoryScaleName) ||
       !template.compatibleScales.includes(template.tonalFramework)
     ) {
       addIssue(issues, {
@@ -291,6 +330,38 @@ export const validateProgressionCatalog = (
       });
     }
 
+    const stepScopes = new Set(
+      template.steps.map(({ chord }) =>
+        chord.appliedTo
+          ? "secondary-dominant"
+          : (chord.harmonicScope ?? "diatonic"),
+      ),
+    );
+    if (
+      template.harmonicDevices.length !== stepScopes.size ||
+      new Set(template.harmonicDevices).size !== stepScopes.size ||
+      template.harmonicDevices.some((device) => !stepScopes.has(device))
+    ) {
+      addIssue(issues, {
+        code: "stale-harmonic-devices",
+        message: "Harmonic devices must match the step scopes",
+        templateId: template.id,
+      });
+    }
+    if (
+      (stepScopes.has("modal") && !isModalFramework(template.tonalFramework)) ||
+      (stepScopes.has("blues") &&
+        template.tonalFramework !== "blues" &&
+        template.tonalFramework !== "major-blues") ||
+      (template.category === "blues" && !stepScopes.has("blues"))
+    ) {
+      addIssue(issues, {
+        code: "invalid-framework-scope",
+        message: "Modal and blues scopes must match their frameworks",
+        templateId: template.id,
+      });
+    }
+
     const localStepIds = new Set<string>();
     for (const step of template.steps) {
       if (
@@ -306,7 +377,28 @@ export const validateProgressionCatalog = (
       }
       localStepIds.add(step.id);
       stepIds.add(step.id);
-      validateChordSpec(template, step, issues);
+      validateChordSpec(template, step, issues, audience === "explorer");
+    }
+
+    if (
+      template.steps.every(
+        ({ chord }) =>
+          isRelativeDegree(chord.root) &&
+          (!chord.bass || isRelativeDegree(chord.bass)),
+      )
+    ) {
+      harmonicSequences.add(getHarmonicSequenceIdentity(template));
+      const rhythmic = getRhythmicSequenceIdentity(template);
+      const existing = rhythmicSequences.get(rhythmic);
+      if (existing) {
+        addIssue(issues, {
+          code: "duplicate-rhythmic-sequence",
+          message: `${template.id} has the same harmony and timing as ${existing}`,
+          templateId: template.id,
+        });
+      } else {
+        rhythmicSequences.set(rhythmic, template.id);
+      }
     }
 
     const signature = getProgressionUniquenessSignature(template);
@@ -336,6 +428,8 @@ export const validateProgressionCatalog = (
     count: catalog.length,
     issues,
     uniqueSignatureCount: signatures.size,
+    distinctHarmonicSequenceCount: harmonicSequences.size,
+    distinctRhythmicSequenceCount: rhythmicSequences.size,
     valid: issues.length === 0,
   };
 };

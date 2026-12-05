@@ -3,6 +3,7 @@ import {
   isChordFormulaId,
   isScaleName,
   isTonicName,
+  supportsCurrentChordVoicings,
 } from "@/features/progressions";
 import { getPitchClass, getPitchClassAtOffset } from "@/helpers/musicTheory";
 import {
@@ -24,6 +25,7 @@ export const isAuthoredChordSpec = (
   if (
     !isTonicName(value.root) ||
     !isChordFormulaId(value.formulaId) ||
+    !supportsCurrentChordVoicings(value.formulaId) ||
     (value.bass !== undefined && !isTonicName(value.bass))
   ) {
     return false;

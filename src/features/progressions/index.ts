@@ -14,8 +14,15 @@ export {
   chordFormulas,
   getChordFormula,
   isChordFormulaId,
+  playableChordFormulaIds,
+  supportsCurrentChordVoicings,
 } from "./chordFormulas";
+export { compareHarmonyToScale, isModalFramework } from "./harmony";
 export { buildProgressionHref } from "./href";
+export {
+  getHarmonicSequenceIdentity,
+  getRhythmicSequenceIdentity,
+} from "./identity";
 export { getResolvedChordToneIntervalLabel } from "./presentation";
 export {
   deriveAppliedDominantRoot,
@@ -27,6 +34,7 @@ export {
   resolveProgressionStep,
   resolveRelativeChord,
   resolveRelativeDegree,
+  spellChordFormulaTones,
 } from "./resolver";
 export type {
   AppliedChordTarget,

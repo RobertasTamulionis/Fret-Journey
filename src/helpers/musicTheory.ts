@@ -9,6 +9,7 @@ import type {
   ScaleDegreeLabel,
   ScaleName,
   SpelledNote,
+  TheoryScaleName,
   TonicName,
 } from "./typesHelpers";
 
@@ -74,6 +75,8 @@ const naturalPitchClasses: Record<NoteLetter, PitchClass> = {
 };
 
 const accidentalSymbols: Record<Accidental, string> = {
+  [-3]: "bbb",
+  3: "###",
   [-2]: "bb",
   [-1]: "b",
   0: "",
@@ -87,7 +90,7 @@ export const normalizePitchClass = (value: number): PitchClass =>
 const parseNoteName = (
   noteName: string,
 ): { accidental: Accidental; letter: NoteLetter } => {
-  const match = /^([A-G])(bb|##|b|#)?$/.exec(noteName);
+  const match = /^([A-G])(b{1,3}|#{1,3})?$/.exec(noteName);
 
   if (!match) {
     throw new Error(`Invalid note spelling: ${noteName}`);
@@ -95,6 +98,8 @@ const parseNoteName = (
 
   const [, letter, accidentalText = ""] = match;
   const accidentalsByText: Record<string, Accidental> = {
+    bbb: -3,
+    "###": 3,
     bb: -2,
     b: -1,
     "": 0,
@@ -130,9 +135,9 @@ const getAccidentalForPitchClass = (
     difference -= chromaticSize;
   }
 
-  if (difference < -2 || difference > 2) {
+  if (difference < -3 || difference > 3) {
     throw new Error(
-      `Pitch class ${pitchClass} requires more than a double accidental on ${letter}`,
+      `Pitch class ${pitchClass} requires more than a triple accidental on ${letter}`,
     );
   }
 
@@ -304,13 +309,84 @@ export const scaleDefinitions: Record<ScaleName, ScaleDefinition> = {
   },
 };
 
+// Theory collections extend the selectable guitar scales without changing the
+// Fretboard, Practice, URL, or saved Builder scale contract.
+const majorTones = scaleDefinitions.major.tones;
+const minorTones = scaleDefinitions.minor.tones;
+const phrygianDominantTones = scaleDefinitions["phrygian-dominant"].tones;
+const flatFive = scaleDefinitions.blues.tones[3];
+
+export const theoryScaleDefinitions: Readonly<
+  Record<TheoryScaleName, { label: string; tones: readonly ScaleInterval[] }>
+> = {
+  ...scaleDefinitions,
+  dorian: {
+    label: "Dorian",
+    tones: minorTones.map((tone) => (tone.degree === 6 ? majorTones[5] : tone)),
+  },
+  phrygian: {
+    label: "Phrygian",
+    tones: minorTones.map((tone) =>
+      tone.degree === 2 ? phrygianDominantTones[1] : tone,
+    ),
+  },
+  lydian: {
+    label: "Lydian",
+    tones: majorTones.map((tone) =>
+      tone.degree === 4
+        ? { degree: 4, degreeLabel: "#4", semitones: 6, intervalName: "TT" }
+        : tone,
+    ),
+  },
+  mixolydian: {
+    label: "Mixolydian",
+    tones: majorTones.map((tone) => (tone.degree === 7 ? minorTones[6] : tone)),
+  },
+  locrian: {
+    label: "Locrian",
+    tones: minorTones.map((tone) =>
+      tone.degree === 2
+        ? phrygianDominantTones[1]
+        : tone.degree === 5
+          ? flatFive
+          : tone,
+    ),
+  },
+  "melodic-minor": {
+    label: "Melodic Minor (ascending)",
+    tones: majorTones.map((tone) => (tone.degree === 3 ? minorTones[2] : tone)),
+  },
+  "major-pentatonic": {
+    label: "Major Pentatonic",
+    tones: majorTones.filter(({ degree }) => degree !== 4 && degree !== 7),
+  },
+  "minor-pentatonic": {
+    label: "Minor Pentatonic",
+    tones: minorTones.filter(({ degree }) => degree !== 2 && degree !== 6),
+  },
+  "major-blues": {
+    label: "Major Blues",
+    tones: [
+      majorTones[0],
+      majorTones[1],
+      minorTones[2],
+      majorTones[2],
+      majorTones[4],
+      majorTones[5],
+    ],
+  },
+};
+
+export const isTheoryScaleName = (value: unknown): value is TheoryScaleName =>
+  typeof value === "string" && Object.hasOwn(theoryScaleDefinitions, value);
+
 export const getScaleTones = (
   currentKey: TonicName,
-  currentScale: ScaleName,
+  currentScale: TheoryScaleName,
 ): ScaleTone[] => {
   const rootPitchClass = getPitchClass(currentKey);
 
-  return scaleDefinitions[currentScale].tones.map((tone, index) => {
+  return theoryScaleDefinitions[currentScale].tones.map((tone, index) => {
     const pitchClass = getPitchClassAtOffset(rootPitchClass, tone.semitones);
 
     return {

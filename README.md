@@ -1,7 +1,7 @@
 # Fret Journey
 
-Fret Journey is a desktop-first guitar-learning application with three connected
-areas: Fretboard Explorer, Progression Lab, and Practice Lab. Together they use
+Fret Journey is a desktop-first guitar-learning application with connected
+workspaces for fretboard study, progressions, and practice. Together they use
 the interactive fretboard to connect positions, scales, intervals, chords,
 shapes, progressions, and practical playing across the neck.
 
@@ -62,8 +62,8 @@ theory behavior is governed by the sourced [theory contract](./THEORY.md).
   feedback, local controls, and a simple completion flow.
 - Reflow the exercise-card grid, score, guidance, and session control rail for
   tablet and phone viewports.
-- Browse 225 editorially reviewed, genuinely distinct relative progression
-  templates with search, compatibility-first ranking, filters, and an
+- Browse 225 editorially reviewed relative progression templates (223 distinct
+  harmonic sequences) with search, compatibility-first ranking, filters, and an
   “Inspire me” action scoped to the visible verified results.
 - Author exact 2–8 chord progressions in `/progressions/builder`, analyze them
   through the shared key and scale context without transposing their chord
@@ -253,12 +253,47 @@ the audio-clock-derived active chord follows Play, Pause, Stop, BPM changes,
 looping, volume changes, and live preset changes. Pitched playback is disabled
 for custom tunings whose octave register is unknown.
 
+Changing guitar tuning, string count, registered pitch data, or fret count stops
+progression playback and clears its transport position. Choose Play again after
+the diagrams update. Catalog and Builder diagrams and playback share one resolved
+grip per step; unavailable selections fall back to the first ranked current grip.
+Grip generation uses open strings through fret 12, bounded by the selected
+instrument fret count, and both workspaces show that search limit.
+
 The complete source ledger and ingestion policy live in
 [docs/PROGRESSION_SOURCES.md](./docs/PROGRESSION_SOURCES.md). The catalog ships
 original editorial templates; it does not ship song titles, artist names,
 lyrics, or complete song charts. The offline candidate normalizer under
 `scripts/progression-pipeline` is the reproducible boundary for future audited
 corpus imports, and raw source datasets stay out of the production bundle.
+
+The shared voicing generator offers an opt-in expanded policy with doublings,
+permitted omissions, conservative
+fingering checks and searches through fret 24 when configured. The current
+Progression Lab and Builder continue to use compact grip generation.
+
+## Progression Explorer
+
+`/progression-explorer` opens four themed collections: The Classics, Minor &
+Emotional, Rock & Metal, and Advanced Harmony. There are 500 distinct
+progressions across 501 collection memberships. Search titles, Roman numerals
+or style tags, and filter by difficulty, framework, genre or style, mood, or
+chord count. Collection filters are kept in the URL and restored by the
+workspace breadcrumb. The progression notes are short playing references.
+
+In the workspace, choose a key and arrangement style, compare up to four
+complete sets of chord diagrams in a vertical list, and play each arrangement's
+exact displayed grips with shared playback settings. Explorer
+uses the shared guitar setup. Custom pitch-class tunings support eligible
+grips, with verified tuning octaves required for pitched playback and
+register-dependent styles. Style availability depends on the progression and
+guitar. The explicit power-chord reduction option changes the harmony.
+
+Workspace links preserve the collection, progression, key, style, and
+alternative number as playback context. Opening or refreshing a link resolves
+all available grips for the current guitar and starts with the transport idle.
+See [THEORY.md](./THEORY.md)
+for URL fallback and arrangement contracts.
 
 ## Getting started
 
@@ -285,6 +320,15 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Start the built application |
 | `npm run theory:check` | Verify theory, chord, shape, tuning, and Redux behavior |
 | `npm run practice:audio:check` | Verify Practice timing, TAB-to-audio conversion, multisample assets, scheduling, and transport lifecycle |
+| `npm run voicings:check` | Verify the opt-in expanded voicing policy, physical constraints, and legacy ranking |
+| `npm run voicings:benchmark` | Measure expanded voicing search on representative guitar configurations |
+| `npm run arrangements:check` | Verify arrangement policies, whole-path optimization, tuning, and shared playback data |
+| `npm run explorer:check` | Verify Explorer routes, URL restoration, fallback, and arrangement playback data |
+| `npm run explorer:content:check` | Verify catalog counts, metadata, identities and all tonic spellings |
+| `npm run explorer:library:check` | Verify a harmony-preserving reference arrangement for every Explorer progression |
+| `npm run arrangements:benchmark` | Measure cold and cached four- and eight-step arrangements |
+| `npm run progression:theory:check` | Verify extended formulas, analysis scales, catalog classification and sequence identities |
+| `npm run progression:check` | Verify selection reconciliation, diagram/audio pitch agreement, global fret bounds, and existing progression domain contracts |
 | `npm run progression:audio:check` | Verify progression voicing conversion, timing, looping, and audio lifecycle |
 | `npm run progressions:candidates` | Normalize an audited relative-candidate file outside the production bundle |
 | `npm run lint` | Run repository-wide Biome checks |
@@ -320,6 +364,7 @@ Toolkit, Sass, and Biome.
 | `src/features/practice/audio/PracticeMetronomeEngine.ts` | Headless Web Audio transport and shared look-ahead metronome/instrument scheduler |
 | `src/features/audio` | React-independent musical event, multisample manifest, and native Web Audio instrument engine |
 | `src/features/progression-audio` | Pure voicing-to-MIDI planning and headless progression transport |
+| `src/features/progression-arrangements` | On-demand policy eligibility, whole-progression grip optimization, and bounded caches |
 | `src/lib/motion.ts` | Shared restrained motion durations, easing, and Practice presentation variants |
 | `src/features/theme/themes.ts` | Theme options, validation, storage key, and bootstrap script |
 | `src/features/progressions` | Relative formulas, resolution, URL validation, and catalog contracts |
@@ -435,10 +480,8 @@ and three selectable reference-instrument sounds:
 Progression browsing and complete dynamic chord diagrams now ship. The
 following work remains deferred:
 
-- Find close voice-leading paths across a complete progression and identify
-  held common tones.
-- Extend generated position coverage beyond fret 12 while retaining bounded,
-  deterministic results and acceptable exhaustive-verification performance.
+- Extend Explorer’s editorial collections and present retained common voices
+  and transition data where they support the lesson.
 - Add Learn/Recall progression-training interactions after the voicing
   foundation is validated.
 - Add curated common open/barre vocabulary, finger assignments, and verified

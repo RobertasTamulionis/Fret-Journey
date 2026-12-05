@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import ProgressionBuilder from "@/components/ProgressionBuilder/ProgressionBuilder";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function ProgressionBuilderPage() {
-  return <ProgressionBuilder />;
+  return (
+    <Suspense fallback={<output>Loading Progression Builder…</output>}>
+      <ProgressionBuilder />
+    </Suspense>
+  );
 }

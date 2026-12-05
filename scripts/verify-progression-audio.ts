@@ -190,7 +190,14 @@ const fakeContext = {
 } as unknown as AudioContext;
 contexts.push({ closed: false, context: fakeContext });
 const engine = new ProgressionPlaybackEngine(
-  { bpm: 120, loop: true, plan, preset: "clean-electric", volume: 70 },
+  {
+    guitarConfigurationKey: "standard",
+    bpm: 120,
+    loop: true,
+    plan,
+    preset: "clean-electric",
+    volume: 70,
+  },
   {
     environment: {
       clearTimeout: (id) => {
@@ -233,6 +240,7 @@ const verifyLifecycle = async () => {
     "resume must retrigger the remaining portion of the active chord",
   );
   engine.configure({
+    guitarConfigurationKey: "standard",
     bpm: 90,
     loop: true,
     plan,
@@ -251,11 +259,141 @@ const verifyLifecycle = async () => {
     null,
     "stop must clear playback highlighting",
   );
+  const config = {
+    guitarConfigurationKey: "standard",
+    bpm: 120,
+    loop: true,
+    plan,
+    preset: "clean-electric" as const,
+    volume: 70,
+  };
+  engine.configure(config);
+  for (const guitarConfigurationKey of [
+    "drop-d",
+    "seven-string",
+    "eight-string",
+    "twelve-frets",
+  ]) {
+    await engine.start();
+    const stoppedBefore = instruments.reduce(
+      (sum, instrument) => sum + instrument.stopCount,
+      0,
+    );
+    const queuedCallbacks = [...timers.values()];
+    engine.configure({ ...config, guitarConfigurationKey });
+    assert.equal(engine.getSnapshot().phase, "idle");
+    assert.equal(engine.getSnapshot().beat, 0);
+    assert.equal(engine.getSnapshot().activeStepIndex, null);
+    assert.equal(
+      timers.size,
+      0,
+      "configuration invalidation cancels the scheduler",
+    );
+    assert.ok(
+      instruments.reduce((sum, instrument) => sum + instrument.stopCount, 0) >
+        stoppedBefore,
+    );
+    const eventCount = instruments.reduce(
+      (sum, instrument) => sum + instrument.events.length,
+      0,
+    );
+    queuedCallbacks.forEach((callback) => {
+      callback();
+    });
+    await engine.resume();
+    assert.equal(
+      engine.getSnapshot().phase,
+      "idle",
+      "configuration changes require a fresh Play gesture",
+    );
+    assert.equal(
+      instruments.reduce(
+        (sum, instrument) => sum + instrument.events.length,
+        0,
+      ),
+      eventCount,
+    );
+  }
+  await engine.start();
+  engine.configure({ ...config, plan: customPlan });
+  assert.equal(engine.getSnapshot().phase, "idle");
+  assert.equal(engine.getSnapshot().instrumentStatus, "unavailable");
+  assert.equal(timers.size, 0);
+  await assert.rejects(() => engine.start(), /registered tuning/);
+  engine.configure(config);
+  assert.equal(
+    engine.getSnapshot().phase,
+    "idle",
+    "restoring registered tuning must not restart",
+  );
+  await engine.start();
+  engine.pause();
+  engine.configure({ ...config, guitarConfigurationKey: "drop-d" });
+  assert.equal(
+    engine.getSnapshot().phase,
+    "idle",
+    "paused transport is invalidated too",
+  );
+  engine.configure(config);
+  await engine.start();
+  engine.configure({ ...config, volume: 35 });
+  assert.equal(
+    engine.getSnapshot().phase,
+    "playing",
+    "ordinary control changes retain playback",
+  );
+  engine.configure({ ...config, transportIdentity: "explorer-alternative-2" });
+  assert.equal(engine.getSnapshot().phase, "idle");
+  assert.equal(engine.getSnapshot().beat, 0);
+  assert.equal(engine.getSnapshot().activeStepIndex, null);
+  assert.equal(timers.size, 0);
   await engine.dispose();
   assert.ok(
     instruments.every(({ disposed }) => disposed),
     "disposal must release all instruments",
   );
+  for (const changedConfig of [
+    { ...config, transportIdentity: "explorer-alternative-2" },
+    { ...config, guitarConfigurationKey: "custom", plan: customPlan },
+  ]) {
+    let finishLoad: () => void = () => undefined;
+    const loading = new Promise<void>((resolve) => {
+      finishLoad = resolve;
+    });
+    const pendingInstrument = new FakeInstrument();
+    pendingInstrument.load = () => loading;
+    const pending = new ProgressionPlaybackEngine(config, {
+      environment: {
+        createAudioContext: () => fakeContext,
+        createInstrument: () => pendingInstrument,
+        clearTimeout: (id) => {
+          timers.delete(id);
+        },
+        setTimeout: (callback) => {
+          const id = ++timerId;
+          timers.set(id, callback);
+          return id;
+        },
+      },
+    });
+    const starting = pending.start();
+    await Promise.resolve();
+    pending.configure(changedConfig);
+    finishLoad();
+    await starting;
+    assert.equal(
+      pending.getSnapshot().phase,
+      "idle",
+      "stale sample activation must not start playback",
+    );
+    assert.equal(
+      pending.getSnapshot().instrumentStatus,
+      changedConfig.plan.available ? "ready" : "unavailable",
+    );
+    assert.equal(pendingInstrument.events.length, 0);
+    assert.equal(timers.size, 0);
+    await pending.dispose();
+  }
   assert.equal(
     contexts[0].closed,
     true,

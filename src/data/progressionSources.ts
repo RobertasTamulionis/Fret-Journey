@@ -1,5 +1,6 @@
 export type ProgressionSourceId =
   | "fret-journey-editorial-2026-08"
+  | "fret-journey-explorer-editorial-2026-11"
   | "open-music-theory-pop-rock-2022"
   | "mcgill-billboard-2.0"
   | "rock-corpus-2.1"
@@ -17,11 +18,23 @@ export type ProgressionSourceRecord = {
   id: ProgressionSourceId;
   license: string;
   pin: string;
-  retrievedAt: "2026-08-21";
+  retrievedAt: "2026-08-21" | "2026-11-28";
   title: string;
 };
 
 export const progressionSources: readonly ProgressionSourceRecord[] = [
+  {
+    allowedUse:
+      "Original Explorer harmonic definitions, names, and descriptions.",
+    catalogStatus: "used",
+    checksumSha256: null,
+    creators: ["Fret Journey project contributors"],
+    id: "fret-journey-explorer-editorial-2026-11",
+    license: "Project-authored source",
+    pin: "Phase 6 Explorer expansion, 2026-11-28",
+    retrievedAt: "2026-11-28",
+    title: "Fret Journey Explorer reference library",
+  },
   {
     allowedUse:
       "Original reviewed relative theory templates and editorial copy.",

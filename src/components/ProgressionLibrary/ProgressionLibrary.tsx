@@ -20,7 +20,7 @@ import {
   type ResolvedProgression,
   resolveProgression,
 } from "@/features/progressions";
-import { scaleDefinitions } from "@/helpers/fretboardHelpers";
+import { theoryScaleDefinitions } from "@/helpers/musicTheory";
 import {
   type ProgressionChordCountFilter,
   type ProgressionCompatibilityFilter,
@@ -59,6 +59,8 @@ const categoryLabels: Record<ProgressionCategory, string> = {
 };
 
 const deviceLabels = {
+  blues: "Blues harmony",
+  modal: "Modal harmony",
   borrowed: "Borrowed",
   chromatic: "Chromatic",
   diatonic: "Diatonic",
@@ -113,7 +115,7 @@ const matchesChordCount = (
 
 const getCompatibleScaleLabel = (progression: ProgressionTemplate): string =>
   progression.compatibleScales
-    .map((scale) => scaleDefinitions[scale].label)
+    .map((scale) => theoryScaleDefinitions[scale].label)
     .join(" / ");
 
 function ProgressionCard({ item }: { item: LibraryItem }) {
@@ -151,7 +153,7 @@ function ProgressionCard({ item }: { item: LibraryItem }) {
             }`}
           >
             {isCompatible
-              ? "Fits current scale"
+              ? "Reviewed context"
               : `Best in ${getCompatibleScaleLabel(progression)}`}
           </span>
         </div>
@@ -281,7 +283,10 @@ export default function ProgressionLibrary() {
             )) ||
           (filters.harmonicScope === "borrowed-chromatic" &&
             progression.harmonicDevices.some(
-              (device) => device !== "diatonic",
+              (device) =>
+                device !== "diatonic" &&
+                device !== "modal" &&
+                device !== "blues",
             ));
         const searchText = [
           progression.title,
@@ -528,7 +533,7 @@ export default function ProgressionLibrary() {
           <div className="progressionFilters__advancedGrid">
             <Select
               fullWidth
-              label="Scale fit"
+              label="Scale context"
               onChange={(value) =>
                 dispatch(
                   setProgressionCompatibility(
@@ -583,7 +588,7 @@ export default function ProgressionLibrary() {
                 )
               }
               options={[
-                { value: "all", label: "Diatonic + color" },
+                { value: "all", label: "All harmony" },
                 { value: "diatonic", label: "Diatonic only" },
                 { value: "borrowed-chromatic", label: "Borrowed / chromatic" },
               ]}

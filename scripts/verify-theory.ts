@@ -110,6 +110,10 @@ import progressionLabReducer, {
   setProgressionActiveStep,
   setSelectedVoicingSignature,
 } from "../src/lib/redux/slices/progressionLabSlice";
+import "./verify-advanced-voicings";
+import "./verify-progression-arrangements";
+import "./verify-progression-selection";
+import "./verify-progression-theory";
 import { verifiedImprovisationAssertions } from "./verify-improvisation";
 import { verifiedMusicalContextAssertions } from "./verify-musical-context";
 import { verifiedProgressionBuilderAssertions } from "./verify-progression-builder";
@@ -218,12 +222,15 @@ const resolvedProgressionChords: Array<
 > = [];
 for (const progression of progressionCatalog) {
   for (const { name: tonic } of tonicOptions) {
+    const selectableFramework = scaleNames.find(
+      (scale) => scale === progression.tonalFramework,
+    );
     const resolved = resolveProgression(progression, {
       currentKey: tonic,
-      currentScale: progression.tonalFramework,
+      currentScale: selectableFramework ?? "major",
     });
     assert.equal(resolved.steps.length, progression.steps.length);
-    assert.equal(resolved.compatible, true);
+    assert.equal(resolved.compatible, selectableFramework !== undefined);
     verifiedProgressionResolutionCount += resolved.steps.length;
     resolvedProgressionChords.push(...resolved.steps.map(({ chord }) => chord));
   }
@@ -3017,6 +3024,7 @@ for (const { name: tonic } of tonicOptions) {
           const registeredTuning = getDefaultRegisteredTuning(stringCount);
           assertVoicingCoverage(
             buildScaleChordVoicingRequest(chord, {
+              fretCount: 24,
               registeredTuning,
               stringCount,
               tuning: getDefaultTuning(stringCount),
@@ -3034,6 +3042,7 @@ for (const chord of resolvedProgressionChords) {
     const registeredTuning = getDefaultRegisteredTuning(stringCount);
     assertVoicingCoverage(
       buildResolvedChordVoicingRequest(chord, {
+        fretCount: 24,
         registeredTuning,
         stringCount,
         tuning: getDefaultTuning(stringCount),
@@ -3057,6 +3066,7 @@ assert.deepEqual(
 const fSharpMinorAddNineRequest = buildResolvedChordVoicingRequest(
   fSharpMinorAddNine,
   {
+    fretCount: 24,
     registeredTuning: getDefaultRegisteredTuning(6),
     stringCount: 6,
     tuning: getDefaultTuning(6),
@@ -3096,6 +3106,7 @@ const customSixStringTuning = [...getDefaultTuning(6)];
 customSixStringTuning[0] = 5;
 const customAddNineVoicings = generateChordVoicings(
   buildResolvedChordVoicingRequest(fSharpMinorAddNine, {
+    fretCount: 24,
     registeredTuning: getRegisteredTuningState(6, customSixStringTuning),
     stringCount: 6,
     tuning: customSixStringTuning,
@@ -3112,6 +3123,7 @@ assert.ok(
 const uniformCustomTuning = Array.from({ length: 6 }, () => 0 as PitchClass);
 const uniformCustomNinthVoicings = generateChordVoicings(
   buildScaleChordVoicingRequest(getScaleChords("C", "major", "ninth")[0], {
+    fretCount: 24,
     registeredTuning: getRegisteredTuningState(6, uniformCustomTuning),
     stringCount: 6,
     tuning: uniformCustomTuning,
@@ -3140,6 +3152,7 @@ const customSlashChord = resolvedProgressionChords.find(({ bass }) => bass);
 assert.ok(customSlashChord?.bass);
 const customSlashVoicings = generateChordVoicings(
   buildResolvedChordVoicingRequest(customSlashChord, {
+    fretCount: 24,
     registeredTuning: getRegisteredTuningState(6, uniformCustomTuning),
     stringCount: 6,
     tuning: uniformCustomTuning,
@@ -3166,6 +3179,7 @@ customSlashVoicings.forEach((voicing) => {
 
 assert.deepEqual(
   generateChordVoicings({
+    fretCount: 24,
     chordName: "Invalid duplicate role",
     registeredOpenMidi: expectedRegisteredTunings[6],
     rootPitchClass: 0,

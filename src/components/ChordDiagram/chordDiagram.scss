@@ -144,9 +144,23 @@
 
   &__rootMark {
     fill: var(--color-on-accent);
+  }
+
+  &__finger {
+    fill: var(--color-text-strong);
+  }
+
+  &__rootMark,
+  &__finger {
     font-family: var(--font-geist-mono), monospace;
     font-size: 8px;
     font-weight: 800;
+  }
+
+  &__barre {
+    stroke: var(--color-accent);
+    stroke-linecap: round;
+    stroke-width: 9;
   }
 
   &__tuning {
@@ -180,5 +194,66 @@
   .chordDiagram * {
     animation: none;
     transition: none;
+  }
+}
+
+.chordDiagram--minimal {
+  max-width: none;
+  height: 100%;
+  grid-template-rows: 1fr auto;
+  gap: 10px;
+  padding: clamp(10px, 1.3vw, 16px);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  box-shadow: none;
+
+  .chordDiagram__caption {
+    align-content: start;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+
+  .chordDiagram__name {
+    color: var(--color-text-strong);
+    font-size: clamp(22px, 2.6vw, 32px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .chordDiagram__roman {
+    color: var(--color-text-soft);
+    font-size: clamp(14px, 1.6vw, 18px);
+    font-weight: 650;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .chordDiagram__positionLabel {
+    fill: var(--color-text-strong);
+    font-size: 26px;
+    font-weight: 750;
+  }
+
+  .chordDiagram__fret:not(.chordDiagram__fret--nut) {
+    stroke: color-mix(in srgb, var(--color-text-soft) 52%, transparent);
+  }
+
+  .chordDiagram__dot {
+    fill: var(--color-accent);
+    stroke: none;
+    filter: none;
+  }
+
+  .chordDiagram__stringState {
+    fill: none;
+    stroke: var(--color-text-soft);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .chordDiagram__barre {
+    stroke-width: 11;
   }
 }

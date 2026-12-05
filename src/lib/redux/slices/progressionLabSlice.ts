@@ -119,6 +119,12 @@ const progressionLabSlice = createSlice({
       state.voiceLeadingPolicy = action.payload;
       state.visualizationMode = "melodic-target";
     },
+    reconcileSelectedVoicingSignatures: (
+      state,
+      action: PayloadAction<Record<string, string>>,
+    ) => {
+      state.selectedVoicingSignaturesByStepId = action.payload;
+    },
     setSelectedVoicingSignature: (
       state,
       action: PayloadAction<{
@@ -144,6 +150,7 @@ const progressionLabSlice = createSlice({
 
 export const {
   resetProgressionDetail,
+  reconcileSelectedVoicingSignatures,
   setProgressionActiveStep,
   setProgressionCategory,
   setProgressionChordCount,

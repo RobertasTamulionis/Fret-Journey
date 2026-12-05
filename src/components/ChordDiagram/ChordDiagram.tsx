@@ -12,30 +12,52 @@ type ChordDiagramProps = {
   size?: ChordDiagramSize;
   tuningLabel: string;
   voicing: PlayableVoicing;
-};
+} & (
+  | { variant?: "standard"; romanNumeral?: never }
+  | { variant: "minimal"; romanNumeral: string }
+);
 
 const diagramWidth = 228;
-const diagramHeight = 238;
-const gridLeft = 42;
-const gridRight = 210;
-const gridTop = 48;
-const gridHeight = 170;
 const minimumDisplayedFretCount = 5;
-const markerY = 27;
-
-const getStringX = (index: number, stringCount: number): number => {
-  if (stringCount <= 1) {
-    return (gridLeft + gridRight) / 2;
-  }
-
-  return gridLeft + ((gridRight - gridLeft) * index) / (stringCount - 1);
-};
+const geometry = {
+  standard: {
+    height: 238,
+    left: 42,
+    right: 210,
+    top: 48,
+    gridHeight: 170,
+    markerY: 27,
+  },
+  minimal: {
+    height: 193,
+    left: 48,
+    right: 212,
+    top: 32,
+    gridHeight: 148,
+    markerY: 15,
+  },
+} as const;
 
 export default function ChordDiagram({
   size = "large",
   tuningLabel,
   voicing,
+  variant = "standard",
+  romanNumeral,
 }: ChordDiagramProps) {
+  const minimal = variant === "minimal";
+  const {
+    height: diagramHeight,
+    left: gridLeft,
+    right: gridRight,
+    top: gridTop,
+    gridHeight,
+    markerY,
+  } = geometry[variant];
+  const getStringX = (index: number) =>
+    voicing.stringCount <= 1
+      ? (gridLeft + gridRight) / 2
+      : gridLeft + ((gridRight - gridLeft) * index) / (voicing.stringCount - 1);
   const accessibilityId = useId();
   const captionId = `${accessibilityId}-caption`;
   const descriptionId = `${accessibilityId}-description`;
@@ -59,22 +81,31 @@ export default function ChordDiagram({
     (_, index) => index,
   );
   const gridBottom = gridTop + gridHeight;
-  const dotRadius = Math.max(4, Math.min(8, fretHeight * 0.3));
+  const dotRadius = minimal
+    ? Math.min(9.5, fretHeight * 0.36)
+    : Math.max(4, Math.min(8, fretHeight * 0.3));
   const rootRingRadius = dotRadius + Math.max(2, dotRadius * 0.375);
   const rootMarkSize = Math.max(5, Math.min(8, fretHeight * 0.42));
   const description = describeVoicing(voicing, tuningLabel);
+  const fingersByString = new Map(
+    voicing.fingers?.map(({ finger, stringIndex }) => [stringIndex, finger]),
+  );
 
   return (
     <figure
       aria-describedby={descriptionId}
       aria-labelledby={captionId}
-      className={`chordDiagram chordDiagram--${size}`}
+      className={`chordDiagram chordDiagram--${minimal ? variant : size}`}
     >
       <figcaption className="chordDiagram__caption" id={captionId}>
         <strong className="chordDiagram__name">{voicing.chordName}</strong>
-        <span className="chordDiagram__meta">
-          {getVoicingPositionLabel(voicing)} · {voicing.stringCount} strings
-        </span>
+        {minimal ? (
+          <span className="chordDiagram__roman">{romanNumeral}</span>
+        ) : (
+          <span className="chordDiagram__meta">
+            {getVoicingPositionLabel(voicing)} · {voicing.stringCount} strings
+          </span>
+        )}
       </figcaption>
 
       <svg
@@ -85,10 +116,22 @@ export default function ChordDiagram({
       >
         <text
           className="chordDiagram__positionLabel"
-          x="4"
-          y={startsAtNut ? gridTop + 4 : gridTop + fretHeight / 2 + 3}
+          dominantBaseline={minimal ? "central" : undefined}
+          textAnchor={minimal ? "end" : undefined}
+          x={minimal ? gridLeft - 11 : 4}
+          y={
+            minimal
+              ? gridTop + fretHeight / 2
+              : startsAtNut
+                ? gridTop + 4
+                : gridTop + fretHeight / 2 + 3
+          }
         >
-          {startsAtNut ? "Nut" : `${firstDisplayedFret}fr`}
+          {minimal
+            ? firstDisplayedFret
+            : startsAtNut
+              ? "Nut"
+              : `${firstDisplayedFret}fr`}
         </text>
 
         {fretLineOffsets.map((fretLineOffset) => {
@@ -110,7 +153,7 @@ export default function ChordDiagram({
         })}
 
         {stringsLowToHigh.map((state, presentationIndex) => {
-          const x = getStringX(presentationIndex, voicing.stringCount);
+          const x = getStringX(presentationIndex);
 
           return (
             <line
@@ -124,13 +167,47 @@ export default function ChordDiagram({
           );
         })}
 
+        {voicing.barre?.map(({ fret, fromStringIndex, toStringIndex }) => {
+          const from = voicing.stringCount - 1 - fromStringIndex;
+          const to = voicing.stringCount - 1 - toStringIndex;
+          const y = gridTop + (fret - firstDisplayedFret + 0.5) * fretHeight;
+          return (
+            <line
+              className="chordDiagram__barre"
+              key={`${fromStringIndex}-${toStringIndex}-${fret}`}
+              x1={getStringX(from)}
+              x2={getStringX(to)}
+              y1={y}
+              y2={y}
+            />
+          );
+        })}
+
         {stringsLowToHigh.map((state, presentationIndex) => {
-          const x = getStringX(presentationIndex, voicing.stringCount);
+          const x = getStringX(presentationIndex);
 
           if (state.kind === "muted" || state.kind === "open") {
+            const markerClass = `chordDiagram__stringState chordDiagram__stringState--${state.kind}`;
+            if (minimal) {
+              return state.kind === "open" ? (
+                <circle
+                  className={markerClass}
+                  cx={x}
+                  cy={markerY}
+                  key={state.stringIndex}
+                  r={5}
+                />
+              ) : (
+                <path
+                  className={markerClass}
+                  d={`M ${x - 4.5} ${markerY - 4.5} l 9 9 m 0 -9 l -9 9`}
+                  key={state.stringIndex}
+                />
+              );
+            }
             return (
               <text
-                className={`chordDiagram__stringState chordDiagram__stringState--${state.kind}`}
+                className={markerClass}
                 key={`state-${state.stringIndex}`}
                 textAnchor="middle"
                 x={x}
@@ -148,7 +225,10 @@ export default function ChordDiagram({
           }
 
           const y = gridTop + (fretOffset + 0.5) * fretHeight;
-          const isRoot = state.role === "root";
+          const isRoot = !minimal && state.role === "root";
+          const finger = minimal
+            ? undefined
+            : fingersByString.get(state.stringIndex);
 
           return (
             <g key={`state-${state.stringIndex}`}>
@@ -168,15 +248,17 @@ export default function ChordDiagram({
                 cy={y}
                 r={dotRadius}
               />
-              {isRoot && (
+              {(finger || isRoot) && (
                 <text
-                  className="chordDiagram__rootMark"
+                  className={
+                    isRoot ? "chordDiagram__rootMark" : "chordDiagram__finger"
+                  }
                   style={{ fontSize: rootMarkSize }}
                   textAnchor="middle"
                   x={x}
                   y={y + rootMarkSize * 0.4}
                 >
-                  R
+                  {finger ?? "R"}
                 </text>
               )}
             </g>
@@ -184,10 +266,13 @@ export default function ChordDiagram({
         })}
       </svg>
 
-      <span className="chordDiagram__tuning" aria-hidden="true">
-        {tuningLabel}
-      </span>
+      {!minimal && (
+        <span className="chordDiagram__tuning" aria-hidden="true">
+          {tuningLabel}
+        </span>
+      )}
       <p className="chordDiagram__description" id={descriptionId}>
+        {minimal && `Diagram starts at fret ${firstDisplayedFret}. `}
         {description}
       </p>
     </figure>

@@ -147,6 +147,7 @@ const dropCPreset = getRegisteredTuningPreset("6-drop-c");
 const dropCRegistered = buildRegisteredTuningState(dropCPreset);
 const dropCVoicings = generateChordVoicings(
   buildResolvedChordVoicingRequest(cMajor, {
+    fretCount: 24,
     registeredTuning: dropCRegistered,
     stringCount: 6,
     tuning: getTuningPitchClasses(dropCPreset),

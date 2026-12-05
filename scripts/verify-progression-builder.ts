@@ -165,6 +165,7 @@ for (const tuningId of ["6-drop-d", "6-drop-c"] as const) {
   assert.ok(
     generateChordVoicings(
       buildResolvedChordVoicingRequest(scenarioA.steps[0].chord, {
+        fretCount: 24,
         registeredTuning,
         stringCount: 6,
         tuning: getTuningPitchClasses(preset),

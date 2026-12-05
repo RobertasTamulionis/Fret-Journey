@@ -32,15 +32,18 @@ import {
 } from "@/features/progression-builder";
 import {
   type ChordFormulaId,
-  chordFormulaIds,
   getChordFormula,
   isTonicName,
   type ProgressionForm,
+  playableChordFormulaIds,
 } from "@/features/progressions";
 import { generateVoiceLeadingPathways } from "@/features/voice-leading";
 import {
   buildResolvedChordVoicingRequest,
   generateChordVoicings,
+  getEffectiveVoicingMaximumFret,
+  getVoicingGuitarConfigurationKey,
+  reconcileProgressionVoicingSignatures,
 } from "@/features/voicings";
 import { getTuningLabel } from "@/helpers/fretboardHelpers";
 import {
@@ -58,7 +61,7 @@ const isLocalId = (value: string): boolean =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value,
   );
-const formulaLabels = chordFormulaIds.map((id) => ({
+const formulaLabels = playableChordFormulaIds.map((id) => ({
   id,
   label: getChordFormula(id).displayName,
 }));
@@ -96,7 +99,6 @@ export default function ProgressionBuilder() {
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState("Not saved");
   const [missing, setMissing] = useState(false);
-  const [voicingIndex, setVoicingIndex] = useState(0);
   const [selectedVoicingSignatures, setSelectedVoicingSignatures] = useState<
     Record<string, string>
   >({});
@@ -201,25 +203,43 @@ export default function ProgressionBuilder() {
       resolved.steps.map((step) =>
         generateChordVoicings(
           buildResolvedChordVoicingRequest(step.chord, {
+            fretCount,
             registeredTuning,
             stringCount,
             tuning,
           }),
         ),
       ),
-    [registeredTuning, resolved.steps, stringCount, tuning],
+    [fretCount, registeredTuning, resolved.steps, stringCount, tuning],
   );
   const voicings = voicingsByStep[safeIndex] ?? [];
-  const progressionAudioPlan = useMemo(
+  const selectedVoicings = useMemo(
     () =>
-      buildProgressionAudioPlan(
-        getSelectedProgressionVoicings(
-          resolved,
-          voicingsByStep,
-          selectedVoicingSignatures,
-        ),
+      getSelectedProgressionVoicings(
+        resolved,
+        voicingsByStep,
+        selectedVoicingSignatures,
       ),
     [resolved, selectedVoicingSignatures, voicingsByStep],
+  );
+  useEffect(() => {
+    const next = reconcileProgressionVoicingSignatures(
+      selectedVoicings,
+      selectedVoicingSignatures,
+    );
+    if (next !== selectedVoicingSignatures) {
+      setSelectedVoicingSignatures(next);
+    }
+  }, [selectedVoicings, selectedVoicingSignatures]);
+  const guitarConfigurationKey = getVoicingGuitarConfigurationKey({
+    fretCount,
+    registeredTuning,
+    stringCount,
+    tuning,
+  });
+  const progressionAudioPlan = useMemo(
+    () => buildProgressionAudioPlan(selectedVoicings),
+    [selectedVoicings],
   );
   const voiceLeading = useMemo(
     () =>
@@ -243,25 +263,13 @@ export default function ProgressionBuilder() {
     setStatus("Unsaved changes");
   };
   const selectProgressionStep = useCallback(
-    (index: number) => {
-      setSelectedIndex(index);
-      const step = resolved.steps[index];
-      const choices = voicingsByStep[index] ?? [];
-      const selectedSignature = step
-        ? selectedVoicingSignatures[step.id]
-        : undefined;
-      setVoicingIndex(
-        Math.max(
-          0,
-          choices.findIndex(({ signature }) => signature === selectedSignature),
-        ),
-      );
-    },
-    [resolved.steps, selectedVoicingSignatures, voicingsByStep],
+    (index: number) => setSelectedIndex(index),
+    [],
   );
+  const selectedVoicing = selectedVoicings[safeIndex]?.voicing;
+  const voicingIndex = selectedVoicing ? voicings.indexOf(selectedVoicing) : 0;
   const chooseVoicingIndex = (index: number) => {
     const next = Math.max(0, Math.min(index, voicings.length - 1));
-    setVoicingIndex(next);
     const step = resolved.steps[safeIndex];
     const voicing = voicings[next];
     if (step && voicing) {
@@ -404,6 +412,7 @@ export default function ProgressionBuilder() {
       </div>
 
       <ProgressionPlayback
+        guitarConfigurationKey={guitarConfigurationKey}
         onActiveStepChange={selectProgressionStep}
         onSnapshotChange={setPlaybackSnapshot}
         plan={progressionAudioPlan}
@@ -624,15 +633,17 @@ export default function ProgressionBuilder() {
                   .
                 </p>
               )}
-              <p>{voicings.length} generated compact grips available.</p>
-              {voicings.length > 0 && (
+              <p>
+                {voicings.length} generated compact grips available. Search:
+                open strings–fret {getEffectiveVoicingMaximumFret(fretCount)} of{" "}
+                {fretCount} frets.
+              </p>
+              {selectedVoicing && (
                 <>
                   <ChordDiagram
                     size="compact"
                     tuningLabel={getTuningLabel(stringCount, registeredTuning)}
-                    voicing={
-                      voicings[Math.min(voicingIndex, voicings.length - 1)]
-                    }
+                    voicing={selectedVoicing}
                   />
                   <div className="progressionBuilder__voicingNav">
                     <button

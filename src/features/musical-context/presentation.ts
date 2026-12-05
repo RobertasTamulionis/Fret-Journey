@@ -20,6 +20,10 @@ const chordIntervalNames: Readonly<Record<string, string>> = {
   m9: "minor ninth",
   M9: "major ninth",
   A9: "augmented ninth",
+  P11: "perfect eleventh",
+  A11: "augmented eleventh",
+  m13: "minor thirteenth",
+  M13: "major thirteenth",
 };
 
 export const formatChordIntervalName = (interval: string): string =>

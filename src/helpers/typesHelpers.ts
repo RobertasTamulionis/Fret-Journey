@@ -2,7 +2,7 @@ export type PitchClass = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 
 export type NoteLetter = "A" | "B" | "C" | "D" | "E" | "F" | "G";
 
-export type Accidental = -2 | -1 | 0 | 1 | 2;
+export type Accidental = -3 | -2 | -1 | 0 | 1 | 2 | 3;
 
 export type TonicName =
   | "C"
@@ -35,6 +35,18 @@ export type ScaleName =
   | "harmonic-minor"
   | "phrygian-dominant";
 
+export type TheoryScaleName =
+  | ScaleName
+  | "dorian"
+  | "phrygian"
+  | "lydian"
+  | "mixolydian"
+  | "locrian"
+  | "melodic-minor"
+  | "major-pentatonic"
+  | "minor-pentatonic"
+  | "major-blues";
+
 export type IntervalName =
   | "R"
   | "m2"
@@ -62,6 +74,7 @@ export type ScaleDegreeLabel =
   | "b3"
   | "3"
   | "4"
+  | "#4"
   | "b5"
   | "5"
   | "b6"

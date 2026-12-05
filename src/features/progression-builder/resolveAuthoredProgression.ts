@@ -8,12 +8,12 @@ import {
   type ResolvedChord,
   type ResolvedProgression,
   resolveRelativeDegree,
+  spellChordFormulaTones,
   type TonalContext,
 } from "@/features/progressions";
 import {
   formatNoteName,
   getPitchClass,
-  getPitchClassAtOffset,
   getScaleTone,
   spellPitchClassAtDiatonicOffset,
 } from "@/helpers/musicTheory";
@@ -59,20 +59,8 @@ export const resolveAuthoredChord = (
 ): ResolvedChord => {
   const formula = getChordFormula(chord.formulaId);
   const rootPitchClass = getPitchClass(chord.root);
-  const tones = formula.tones.map((formulaTone) => {
-    const pitchClass = getPitchClassAtOffset(
-      rootPitchClass,
-      formulaTone.semitones,
-    );
-    return {
-      ...spellPitchClassAtDiatonicOffset(
-        chord.root,
-        pitchClass,
-        formulaTone.diatonicSteps,
-      ),
-      ...formulaTone,
-    };
-  });
+  const root = spellPitchClassAtDiatonicOffset(chord.root, rootPitchClass, 0);
+  const tones = spellChordFormulaTones(root, formula);
   const bass = chord.bass
     ? {
         ...spellPitchClassAtDiatonicOffset(
@@ -108,7 +96,7 @@ export const resolveAuthoredChord = (
     name: bass ? `${baseName}/${formatNoteName(bass.name)}` : baseName,
     pitchClasses: tones.map(({ pitchClass }) => pitchClass),
     romanNumeral: deriveRomanNumeral(source),
-    root: spellPitchClassAtDiatonicOffset(chord.root, rootPitchClass, 0),
+    root,
     source,
     tones,
   };

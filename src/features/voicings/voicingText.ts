@@ -9,6 +9,8 @@ const roleLabels: Record<VoicingToneRole, string> = {
   fifth: "Fifth",
   fourth: "Fourth",
   ninth: "Ninth",
+  eleventh: "Eleventh",
+  thirteenth: "Thirteenth",
   root: "Root",
   second: "Second",
   seventh: "Seventh",
@@ -59,8 +61,23 @@ export const describeVoicing = (
           voicing.authoredBassPitchClass,
         )} bass is placed on the lowest physical string used; its octave is not registered.`
       : " Exact bass register is unavailable for this pitch-class-only tuning.";
+  const fingers = voicing.fingers?.length
+    ? ` Fingers: ${voicing.fingers
+        .map(
+          ({ finger, stringIndex }) =>
+            `finger ${finger} on string ${stringIndex + 1}`,
+        )
+        .join(", ")}.`
+    : "";
+  const barres =
+    voicing.barre
+      ?.map(
+        ({ fret, fromStringIndex, toStringIndex }) =>
+          ` Barre at fret ${fret} across strings ${fromStringIndex + 1} through ${toStringIndex + 1}.`,
+      )
+      .join("") ?? "";
 
   return `${voicing.chordName}, ${voicing.stringCount} strings in ${tuningLabel}. ${voicing.strings
     .map(describeString)
-    .join("; ")}.${bass}${omissions}`;
+    .join("; ")}.${bass}${omissions}${fingers}${barres}`;
 };
