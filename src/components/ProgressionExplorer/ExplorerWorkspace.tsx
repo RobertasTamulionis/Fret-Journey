@@ -38,6 +38,7 @@ import { getTuningLabel } from "@/helpers/fretboardHelpers";
 import { tonicOptions } from "@/helpers/musicTheory";
 import { setKey } from "@/lib/redux/slices/fretboardSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/redux/store";
+import ExplorerImprovisationScales from "./ExplorerImprovisationScales";
 import ExplorerInstrument from "./ExplorerInstrument";
 
 const ArrangementDiagram = memo(ChordDiagram);
@@ -317,6 +318,13 @@ export default function ExplorerWorkspace({
           )}
         />
       </section>
+      <ExplorerImprovisationScales
+        fretCount={fretCount}
+        progression={progression}
+        reduceToPower={style === "reduce-to-power"}
+        registeredTuning={registeredTuning}
+        tuning={tuning}
+      />
     </div>
   );
 }

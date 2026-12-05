@@ -115,6 +115,7 @@ import "./verify-progression-arrangements";
 import "./verify-progression-selection";
 import "./verify-progression-theory";
 import { verifiedImprovisationAssertions } from "./verify-improvisation";
+import "./verify-explorer-scales";
 import { verifiedMusicalContextAssertions } from "./verify-musical-context";
 import { verifiedProgressionBuilderAssertions } from "./verify-progression-builder";
 import { verifiedRegisteredTuningAssertions } from "./verify-registered-tunings";

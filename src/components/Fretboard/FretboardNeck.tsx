@@ -13,8 +13,7 @@ import type {
   PitchClass,
   ScaleDegree,
   ScaleDegreeLabel,
-  ScaleName,
-  TonicName,
+  TheoryScaleName,
 } from "@/helpers/typesHelpers";
 import FretboardNumbers from "../FretboardNumbers/FretboardNumbers";
 import Tuning from "../Tuning/Tuning";
@@ -46,8 +45,8 @@ export type FretboardNeckProps = {
   cagedAnchorLabel?: string;
   cagedAnchorPositions?: ReadonlySet<string>;
   chord?: ChordVisualization;
-  currentKey: TonicName;
-  currentScale: ScaleName;
+  currentKey: string;
+  currentScale: TheoryScaleName;
   displayMode: FretboardDisplayMode;
   exactPositions?: ReadonlySet<string>;
   highlightedOpenStringIndexes?: ReadonlySet<number>;
@@ -56,7 +55,8 @@ export type FretboardNeckProps = {
   pitchClassEmphasis?: ReadonlyMap<PitchClass, FretboardPitchEmphasis>;
   shapeIndex?: number;
   shapePositions?: ReadonlySet<string>;
-  tuning: PitchClass[];
+  scaleReferenceTuningLabels?: readonly string[];
+  tuning: readonly PitchClass[];
   visualizationMode?: FretboardVisualizationMode;
 };
 
@@ -115,17 +115,20 @@ export default function FretboardNeck({
   fretCount,
   pitchClassContexts,
   pitchClassEmphasis,
+  scaleReferenceTuningLabels,
   shapeIndex = 0,
   shapePositions,
   tuning,
   visualizationMode = "standard",
 }: FretboardNeckProps) {
   const summaryId = useId();
+  const showOpenFrets = scaleReferenceTuningLabels !== undefined;
   const fretPositions = buildFretPositions(
     tuning,
     fretCount,
     currentKey,
     currentScale,
+    showOpenFrets ? 0 : 1,
   );
   const summary =
     accessibleSummary ??
@@ -244,18 +247,22 @@ export default function FretboardNeck({
     <section
       aria-describedby={summaryId}
       aria-label={accessibleLabel}
-      className="fretboard"
+      className={
+        showOpenFrets ? "fretboard fretboard--scale-reference" : "fretboard"
+      }
       data-fret-count={fretCount}
       style={{ "--string-count": tuning.length } as CSSProperties}
     >
       <p className="fretboard__summary" id={summaryId}>
         {summary}
       </p>
-      <Tuning
-        highlightedOpenStringIndexes={highlightedOpenStringIndexes}
-        key={tuning.length}
-        pitchClassEmphasis={pitchClassEmphasis}
-      />
+      {!showOpenFrets && (
+        <Tuning
+          highlightedOpenStringIndexes={highlightedOpenStringIndexes}
+          key={tuning.length}
+          pitchClassEmphasis={pitchClassEmphasis}
+        />
+      )}
       <div className="fretboard__notes">
         {fretPositions.map((stringPositions, stringIndex) => (
           <div
@@ -337,8 +344,23 @@ export default function FretboardNeck({
                   <div
                     className={noteClassName}
                     data-note={fretLabel}
+                    data-open-string={
+                      fret === 0
+                        ? scaleReferenceTuningLabels?.[stringIndex]
+                        : undefined
+                    }
                     key={positionKey}
                   >
+                    {fret === 0 && (
+                      <span className="fretboard__open-tuning">
+                        {scaleReferenceTuningLabels?.[stringIndex]}
+                      </span>
+                    )}
+                    {showOpenFrets && fretLabel && (
+                      <span className="fretboard__summary">
+                        {`${fretLabel}${scaleDegree === 1 ? ", root" : ""}, string ${stringIndex + 1}, ${fret === 0 ? "open" : `fret ${fret}`}`}
+                      </span>
+                    )}
                     {isCagedAnchor && cagedAnchorLabel && degreeLabel && (
                       <span
                         aria-label={`${cagedAnchorLabel} chord anchor at string ${stringIndex + 1}, fret ${fret}, scale degree ${getSpokenScaleDegree(degreeLabel)}`}
@@ -353,7 +375,7 @@ export default function FretboardNeck({
           </div>
         ))}
       </div>
-      <FretboardNumbers />
+      <FretboardNumbers fretCount={fretCount} />
     </section>
   );
 }

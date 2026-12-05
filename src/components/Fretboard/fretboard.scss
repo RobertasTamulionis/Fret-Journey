@@ -708,6 +708,101 @@
       font-size: 12px;
     }
   }
+
+  &.fretboard--scale-reference {
+    --open-string-width: 76px;
+    --fret-width: 34px;
+    --reference-frets: 24;
+    --fret-height: 34px;
+    --note-size: 26px;
+    --root-note-size: 28px;
+    --note-font-size: 13px;
+    --double-note-font-size: 11px;
+    --fret-number-size: 12px;
+    --fret-marker-size: 6px;
+    --fret-marker-center-step: -17px;
+    --fret-marker-octave-step: -34px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "fretboard-notes" "fretboard-numbers";
+    min-inline-size: calc(var(--open-string-width) + var(--reference-frets) * var(--fret-width) + 26px);
+    margin: 0;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: none;
+
+    &[data-fret-count="12"] {
+      --reference-frets: 12;
+    }
+
+    &::before {
+      content: none;
+    }
+
+    .fretboard__notes,
+    .fretboard__numbers {
+      max-width: none;
+    }
+
+    .fretboard__numbers {
+      padding-inline-start: var(--open-string-width);
+    }
+
+    .fretboard__number,
+    .fretboard__fret-piece {
+      min-inline-size: var(--fret-width);
+    }
+
+    .fretboard__number {
+      margin-top: 10px;
+      color: var(--color-text-soft);
+
+      &::before,
+      &::after {
+        background: var(--color-text-muted);
+        box-shadow: none;
+      }
+    }
+
+    .fretboard__fret-piece {
+      &::after {
+        transition: none;
+      }
+
+      &--note:not(.fretboard__fret-piece--note-1)::after {
+        border-color: var(--color-fret);
+        background: var(--color-neck-bottom);
+        filter: none;
+        box-shadow: none;
+      }
+
+      &--note-1::after {
+        filter: none;
+        box-shadow: 0 0 6px color-mix(in srgb, $note-1-color 34%, transparent);
+      }
+
+      &[data-open-string] {
+        display: flex;
+        flex: 0 0 var(--open-string-width);
+        align-items: center;
+        border-inline-end: 2px solid var(--color-string);
+
+        &::before {
+          inset-inline: 41px 0;
+          width: auto;
+        }
+
+        &::after {
+          left: 78%;
+        }
+      }
+    }
+
+    .fretboard__open-tuning {
+      color: var(--color-text-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
 }
 
 .fretboard__fret-piece--improv-connection::after,

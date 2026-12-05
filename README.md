@@ -289,6 +289,14 @@ grips, with verified tuning octaves required for pitched playback and
 register-dependent styles. Style availability depends on the progression and
 guitar. The explicit power-chord reduction option changes the harmony.
 
+Improvisation scales appear as stacked, read-only fretboards below the chord
+arrangements. They follow the selected key and guitar, including custom tunings.
+Each fretboard shows open strings, the configured fret range, and scale note
+names with the root highlighted. Narrow screens scroll each fretboard
+horizontally. Labels distinguish whole-progression scales, pentatonic and blues
+options, and scales for specific chords. Power-chord reductions use the reduced
+chords and the source tonal context.
+
 Workspace links preserve the collection, progression, key, style, and
 alternative number as playback context. Opening or refreshing a link resolves
 all available grips for the current guitar and starts with the transport idle.
@@ -324,6 +332,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run voicings:benchmark` | Measure expanded voicing search on representative guitar configurations |
 | `npm run arrangements:check` | Verify arrangement policies, whole-path optimization, tuning, and shared playback data |
 | `npm run explorer:check` | Verify Explorer routes, URL restoration, fallback, and arrangement playback data |
+| `npm run explorer:scales:check` | Verify guidance for 500 progressions, scale fretboard positions, and chord applicability |
 | `npm run explorer:content:check` | Verify catalog counts, metadata, identities and all tonic spellings |
 | `npm run explorer:library:check` | Verify a harmony-preserving reference arrangement for every Explorer progression |
 | `npm run arrangements:benchmark` | Measure cold and cached four- and eight-step arrangements |

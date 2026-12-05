@@ -255,6 +255,67 @@
     min-width: 0;
   }
 
+  &__improvisation {
+    padding-block-start: 16px;
+    border-top: 1px solid var(--color-border);
+    font-size: 15px;
+    line-height: 1.55;
+
+    h2 {
+      margin: 0 0 8px;
+      color: var(--color-text-strong);
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    p + p {
+      margin-top: 4px;
+    }
+
+    strong {
+      color: var(--color-text-strong);
+    }
+
+    ul {
+      display: grid;
+      gap: 4px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__scaleReferences {
+    display: grid;
+    gap: 24px;
+    min-inline-size: 0;
+    margin-top: 16px;
+  }
+
+  &__scaleReference {
+    min-inline-size: 0;
+
+    h3 {
+      margin: 0;
+      color: var(--color-text-strong);
+      font-size: 17px;
+      font-weight: 650;
+    }
+  }
+
+  &__scaleScroll {
+    min-inline-size: 0;
+    margin-top: 8px;
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+      border-radius: 12px;
+    }
+  }
+
   &__arrangementList {
     display: grid;
     gap: 20px;

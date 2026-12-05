@@ -700,6 +700,32 @@ pending sample activation when the arrangement or guitar configuration changes.
 A row's Play action starts its path after that reset. A newly opened workspace
 is idle.
 
+Explorer improvisation guidance uses the authored tonal framework and resolved
+chords at the URL tonic. A whole-progression scale must contain every authored
+chord pitch, including defining extensions and slash basses. The framework takes
+priority over related collections on the same tonic. A pentatonic option must
+be a proper subset of the covering scale. Conventional blues changes can have
+a blues phrasing suggestion even when the blues scale omits chord tones.
+Chromatic changes can use a scale from the parallel key or a scale rooted on
+the changed chord. Applied dominants use their target and altered tones when
+choosing among supported collections. When no supported local choice fits,
+the guidance falls back to chord tones. Consecutive authored events with
+matching guidance are grouped in order.
+
+Each distinct recommended scale and spelled tonic gets one read-only fretboard.
+Its applicability keeps consecutive chord groups in authored order.
+The shared note-position model projects that exact scale onto ordered guitar
+tuning from fret zero through the configured last fret. It highlights the root
+of the displayed scale and uses its spelled note names. Custom tunings need
+only pitch classes. The authored framework remains a textual reference when it
+is relevant to power chords.
+
+Harmony-preserving grip choices, voicing omissions, instrument settings, and
+playback controls leave scale guidance independent of arrangements. The
+explicit power-chord policy uses the same reduction as the arrangement engine
+when every chord can be reduced, with the original framework as tonal context.
+Root-and-fifth chords alone provide no major or minor quality.
+
 ## Authored and resolved Practice tablature contract
 
 Practice examples begin as immutable, reviewed six-string Standard E reference

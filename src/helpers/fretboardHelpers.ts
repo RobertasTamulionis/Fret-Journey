@@ -8,7 +8,6 @@ import {
   chromaticPitchClasses,
   getPitchClass,
   getPitchClassAtOffset,
-  getScaleTone,
   getScaleTones,
   normalizePitchClass,
   scaleDefinitions,
@@ -23,6 +22,7 @@ import type {
   ScaleDegreeLabel,
   ScaleName,
   ScaleShapeSystem,
+  TheoryScaleName,
   TonicName,
 } from "./typesHelpers";
 
@@ -241,16 +241,23 @@ export const getFretPitchClass = (
 export const getFretNote = getFretPitchClass;
 
 export const buildFretPositions = (
-  tuning: PitchClass[],
+  tuning: readonly PitchClass[],
   fretCount: number,
-  currentKey: TonicName,
-  currentScale: ScaleName,
-): FretPosition[][] =>
-  tuning.map((tuningPitchClass, stringIndex) =>
-    Array.from({ length: fretCount }, (_, fretIndex) => {
-      const fret = fretIndex + 1;
+  currentKey: string,
+  currentScale: TheoryScaleName,
+  firstFret: 0 | 1 = 1,
+): FretPosition[][] => {
+  const scaleTones = new Map(
+    getScaleTones(currentKey, currentScale).map((tone) => [
+      tone.pitchClass,
+      tone,
+    ]),
+  );
+  return tuning.map((tuningPitchClass, stringIndex) =>
+    Array.from({ length: fretCount - firstFret + 1 }, (_, fretIndex) => {
+      const fret = fretIndex + firstFret;
       const pitchClass = getFretPitchClass(tuningPitchClass, fret);
-      const scaleTone = getScaleTone(pitchClass, currentKey, currentScale);
+      const scaleTone = scaleTones.get(pitchClass);
 
       return {
         stringIndex,
@@ -263,6 +270,7 @@ export const buildFretPositions = (
       };
     }),
   );
+};
 
 const getDescendingOpenStringPitches = (tuning: PitchClass[]): number[] => {
   if (tuning.length === 0) {

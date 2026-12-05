@@ -381,7 +381,7 @@ export const isTheoryScaleName = (value: unknown): value is TheoryScaleName =>
   typeof value === "string" && Object.hasOwn(theoryScaleDefinitions, value);
 
 export const getScaleTones = (
-  currentKey: TonicName,
+  currentKey: string,
   currentScale: TheoryScaleName,
 ): ScaleTone[] => {
   const rootPitchClass = getPitchClass(currentKey);

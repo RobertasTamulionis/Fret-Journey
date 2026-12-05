@@ -17,7 +17,11 @@ export {
   playableChordFormulaIds,
   supportsCurrentChordVoicings,
 } from "./chordFormulas";
-export { compareHarmonyToScale, isModalFramework } from "./harmony";
+export {
+  compareHarmonyToScale,
+  getScalePitchClasses,
+  isModalFramework,
+} from "./harmony";
 export { buildProgressionHref } from "./href";
 export {
   getHarmonicSequenceIdentity,

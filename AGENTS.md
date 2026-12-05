@@ -78,6 +78,9 @@ The application currently supports:
 - a searchable Explorer reference library of 500 distinct progressions across
   four collections, with expanded harmony and a verified six-string Standard E
   reference arrangement for every progression
+- stacked, read-only improvisation fretboards below Explorer arrangements, with
+  shared guitar tuning, scale-specific note names and roots, and distinct
+  full-coverage, pentatonic, blues phrasing, and chord-specific options
 - key-specific progression resolution for diatonic, borrowed, applied,
   suspended, added-tone, altered-root, and slash-bass chords
 - registered default pitches for 6-, 7-, and 8-string guitars

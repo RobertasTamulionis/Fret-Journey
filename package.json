@@ -16,6 +16,7 @@
     "explorer:content:check": "node --import tsx scripts/verify-explorer-library.ts",
     "explorer:library:check": "npm run explorer:content:check -- --arrangements",
     "explorer:check": "node --import tsx scripts/verify-progression-explorer.ts",
+    "explorer:scales:check": "node --import tsx scripts/verify-explorer-scales.ts",
     "arrangements:check": "node --import tsx scripts/verify-progression-arrangements.ts",
     "arrangements:benchmark": "node --import tsx scripts/benchmark-progression-arrangements.ts",
     "progression:theory:check": "node --import tsx scripts/verify-progression-theory.ts",
